@@ -129,23 +129,23 @@ const MU = {
       const w = this.ouvrier, garde1 = setTimeout(() => { w.terminate(); if (this.enCours === nom) tranches(); }, this.joue ? 9000 : 2500); w.onmessage = (e) => { clearTimeout(garde1); fini(e.data); this.tic(); }; w.onerror = (e) => { e.preventDefault(); clearTimeout(garde1); w.terminate(); if (this.enCours === nom) tranches(); }; w.postMessage(nom);
     } catch (e) { tranches(); }
   },
-  arrete() { const j = this.joue; if (!j) return; this.joue = null; const c = AU.ctx, t = c.currentTime; j.g.gain.cancelScheduledValues(t); j.g.gain.setTargetAtTime(0, t, .15); for (const s of j.s) s.stop(t + .9); },
+  arrete() { const j = this.joue; if (!j) return; this.joue = null; const c = AU.cm, t = c.currentTime; j.g.gain.cancelScheduledValues(t); j.g.gain.setValueAtTime(j.g.gain.value, t); j.g.gain.setTargetAtTime(0, t, .15); for (const s of j.s) s.stop(t + .9); },
   lance(nom) {
-    const a = this.airs[nom], c = AU.ctx; this.arrete(); const g = c.createGain(), gb = c.createGain(), t = c.currentTime + .02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .12); g.connect(this.g); gb.gain.value = .35; gb.connect(g);
+    const a = this.airs[nom], c = AU.cm; this.arrete(); const g = c.createGain(), gb = c.createGain(), t = c.currentTime + .02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .12); g.connect(this.g); gb.gain.value = .35; gb.connect(g);
     const s = [[a.mel, g], [a.bat, gb]].map(([d, vers]) => { const b = c.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); const x = c.createBufferSource(); x.buffer = b; x.loop = true; x.connect(vers); x.start(t); return x; }); this.joue = { nom, g, gb, s, tir: 0 };
     for (const n of Object.keys(this.airs)) if (n !== nom && n !== 'doudou' && n !== this.apres) delete this.airs[n];   // on ne garde que ce qui sert
   },
   tic() {
     const chez = chezNous(); this.voulu = chez ? 'doudou' : this.pour(num); this.apres = this.pour(chez ? num : Math.min(num + 1, NIVEAUX.length - 1));
     if (!this.on || AU.coupe) { if (this.joue) this.arrete(); return; } if (!this.airs[this.voulu]) this.prepare(this.voulu); else if (!this.airs[this.apres]) this.prepare(this.apres);
-    const c = AU.ctx; if (!c || c.state !== 'running') return; if (!this.g) { this.g = c.createGain(); this.g.connect(AU.m); }
+    const c = AU.cm; if (!c || c.state !== 'running') return; if (!this.g) { this.g = c.createGain(); this.g.connect(AU.mm); }
     if ((!this.joue || this.joue.nom !== this.voulu) && this.airs[this.voulu]) this.lance(this.voulu); const j = this.joue; if (!j) return;
     // Pendant la course la batterie monte dans les menus et au ralenti, l'air se fait plus discret (jamais de changement de vitesse : il se désaccorderait)
     const tir = !chez && S.phase === 'tir', t = c.currentTime, lent = tir && enScene(), etat = chez ? 1 : lent ? 4 : tir ? 2 : S.phase === 'fin' || !$('niveaux').hidden ? 3 : 0; if (etat === j.etat) return; j.etat = etat;
     this.g.gain.setTargetAtTime([.5, .62, .62, .3, .4][etat], t, .15); j.gb.gain.setTargetAtTime([.45, 1, 1.25, .4, .3][etat], t, .08);
   } };
 setInterval(() => MU.tic(), 60);
-document.addEventListener('visibilitychange', () => { const c = AU.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
+document.addEventListener('visibilitychange', () => { document.hidden ? AU.dort() : AU.reveille(); });
 // Les navigateurs n'autorisent le son qu'après un geste terminé : on guette tous les gestes, et on relance s'il s'est coupé
-for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!AU.ctx || AU.ctx.state !== 'running') { AU.init(); if (AU.ctx) AU.ctx.onstatechange = () => MU.tic(); } }, { capture: true, passive: true });
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!AU.ctx || AU.ctx.state !== 'running' || AU.cm.state !== 'running') { AU.init(); if (AU.cm) AU.cm.onstatechange = () => MU.tic(); } }, { capture: true, passive: true });
 addEventListener('focus', () => { if (AU.ctx) AU.init(); }); addEventListener('pageshow', () => { if (AU.ctx) AU.init(); });

@@ -147,9 +147,13 @@ function auSol(px, py, h) { camera.updateMatrixWorld(); const p = new V3(px / W 
 // =====================================================================
 // SON
 // =====================================================================
-const AU = { ctx: null, coupe: false, ab: [],
-  init() { if (this.ctx) { if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {}); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { const c = this.ctx = new AC(); this.m = c.createGain(); this.m.gain.value = this.coupe ? 0 : .7; this.m.connect(c.createDynamicsCompressor()).connect(c.destination); this.m.disconnect(); const k = c.createDynamicsCompressor(); this.m.connect(k); k.connect(c.destination);
+// Deux sorties séparées : les bruitages réagissent vite ; la musique (cm, mm) prend de l'avance, pour ne pas grésiller quand le téléphone est très occupé
+const AU = { ctx: null, cm: null, coupe: false, ab: [],
+  reveille() { for (const c of new Set([this.ctx, this.cm])) if (c && c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); },
+  dort() { for (const c of new Set([this.ctx, this.cm])) if (c) c.suspend().catch(() => {}); },
+  muet(v) { this.coupe = v; for (const g of [this.m, this.mm]) if (g) g.gain.value = v ? 0 : .7; },
+  init() { if (this.ctx) return this.reveille(); const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { const sortie = (c) => { const g = c.createGain(); g.gain.value = this.coupe ? 0 : .7; g.connect(c.createDynamicsCompressor()).connect(c.destination); return g; }, c = this.ctx = new AC({ latencyHint: .04 }); this.m = sortie(c); try { this.cm = new AC({ latencyHint: .16 }); this.mm = sortie(this.cm); } catch (e) { this.cm = c; this.mm = this.m; }
       const n = this.nb = c.createBuffer(1, c.sampleRate * .6, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       ABOIS.doudou.forEach((b, i) => { const s = atob(b), u = new Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); c.decodeAudioData(u.buffer, (r) => { this.ab[i] = r; }, () => {}); }); } catch (e) { this.ctx = null; } },
   note(f, dur, type, vol, f2, t = 0) { const c = this.ctx; if (!c || this.coupe) return; t += c.currentTime; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g).connect(this.m); o.start(t); o.stop(t + dur + .02); },
@@ -275,7 +279,7 @@ zone.addEventListener('pointerup', (e) => { if (!tire || e.pointerId !== tire.id
 zone.addEventListener('pointercancel', () => { tire = null; });
 $('reste').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || S.phase === 'tir' || S.phase === 'fin' || tire) return; AU.init(); S.choix = +b.dataset.i; if (S.phase === 'vise') choisitSaucisse(saucisse()); popS = 1; AU.note(420, .08, 'triangle', .2, 640); majHud(); };
 $('refaire').onclick = $('rejouer').onclick = () => { AU.init(); recommence(); };
-$('son').onclick = () => { AU.init(); AU.coupe = !AU.coupe; SAVE.muet = AU.coupe; garde(); $('son').setAttribute('aria-pressed', AU.coupe); $('son').setAttribute('aria-label', AU.coupe ? 'Remettre le son' : 'Couper le son'); };
+$('son').onclick = () => { AU.init(); AU.muet(!AU.coupe); SAVE.muet = AU.coupe; garde(); $('son').setAttribute('aria-pressed', AU.coupe); $('son').setAttribute('aria-label', AU.coupe ? 'Remettre le son' : 'Couper le son'); };
 
 // =====================================================================
 // BOUCLE

@@ -4977,9 +4977,13 @@ function auSol(px, py, h) { camera.updateMatrixWorld(); const p = new V3(px / W 
 // =====================================================================
 // SON
 // =====================================================================
-const AU = { ctx: null, coupe: false, ab: [],
-  init() { if (this.ctx) { if (this.ctx.state !== 'running' && !document.hidden) this.ctx.resume().catch(() => {}); return; } const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
-    try { const c = this.ctx = new AC(); this.m = c.createGain(); this.m.gain.value = this.coupe ? 0 : .7; this.m.connect(c.createDynamicsCompressor()).connect(c.destination); this.m.disconnect(); const k = c.createDynamicsCompressor(); this.m.connect(k); k.connect(c.destination);
+// Deux sorties séparées : les bruitages réagissent vite ; la musique (cm, mm) prend de l'avance, pour ne pas grésiller quand le téléphone est très occupé
+const AU = { ctx: null, cm: null, coupe: false, ab: [],
+  reveille() { for (const c of new Set([this.ctx, this.cm])) if (c && c.state !== 'running' && !document.hidden) c.resume().catch(() => {}); },
+  dort() { for (const c of new Set([this.ctx, this.cm])) if (c) c.suspend().catch(() => {}); },
+  muet(v) { this.coupe = v; for (const g of [this.m, this.mm]) if (g) g.gain.value = v ? 0 : .7; },
+  init() { if (this.ctx) return this.reveille(); const AC = window.AudioContext || window.webkitAudioContext; if (!AC) return;
+    try { const sortie = (c) => { const g = c.createGain(); g.gain.value = this.coupe ? 0 : .7; g.connect(c.createDynamicsCompressor()).connect(c.destination); return g; }, c = this.ctx = new AC({ latencyHint: .04 }); this.m = sortie(c); try { this.cm = new AC({ latencyHint: .16 }); this.mm = sortie(this.cm); } catch (e) { this.cm = c; this.mm = this.m; }
       const n = this.nb = c.createBuffer(1, c.sampleRate * .6, c.sampleRate), d = n.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
       ABOIS.doudou.forEach((b, i) => { const s = atob(b), u = new Uint8Array(s.length); for (let j = 0; j < s.length; j++) u[j] = s.charCodeAt(j); c.decodeAudioData(u.buffer, (r) => { this.ab[i] = r; }, () => {}); }); } catch (e) { this.ctx = null; } },
   note(f, dur, type, vol, f2, t = 0) { const c = this.ctx; if (!c || this.coupe) return; t += c.currentTime; const o = c.createOscillator(), g = c.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); if (f2) o.frequency.exponentialRampToValueAtTime(f2, t + dur); g.gain.setValueAtTime(.0001, t); g.gain.linearRampToValueAtTime(vol, t + .006); g.gain.exponentialRampToValueAtTime(.0005, t + dur); o.connect(g).connect(this.m); o.start(t); o.stop(t + dur + .02); },
@@ -5251,25 +5255,25 @@ const MU = {
       const w = this.ouvrier, garde1 = setTimeout(() => { w.terminate(); if (this.enCours === nom) tranches(); }, this.joue ? 9000 : 2500); w.onmessage = (e) => { clearTimeout(garde1); fini(e.data); this.tic(); }; w.onerror = (e) => { e.preventDefault(); clearTimeout(garde1); w.terminate(); if (this.enCours === nom) tranches(); }; w.postMessage(nom);
     } catch (e) { tranches(); }
   },
-  arrete() { const j = this.joue; if (!j) return; this.joue = null; const c = AU.ctx, t = c.currentTime; j.g.gain.cancelScheduledValues(t); j.g.gain.setTargetAtTime(0, t, .15); for (const s of j.s) s.stop(t + .9); },
+  arrete() { const j = this.joue; if (!j) return; this.joue = null; const c = AU.cm, t = c.currentTime; j.g.gain.cancelScheduledValues(t); j.g.gain.setValueAtTime(j.g.gain.value, t); j.g.gain.setTargetAtTime(0, t, .15); for (const s of j.s) s.stop(t + .9); },
   lance(nom) {
-    const a = this.airs[nom], c = AU.ctx; this.arrete(); const g = c.createGain(), gb = c.createGain(), t = c.currentTime + .02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .12); g.connect(this.g); gb.gain.value = .35; gb.connect(g);
+    const a = this.airs[nom], c = AU.cm; this.arrete(); const g = c.createGain(), gb = c.createGain(), t = c.currentTime + .02; g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(1, t + .12); g.connect(this.g); gb.gain.value = .35; gb.connect(g);
     const s = [[a.mel, g], [a.bat, gb]].map(([d, vers]) => { const b = c.createBuffer(1, d.length, SR); b.getChannelData(0).set(d); const x = c.createBufferSource(); x.buffer = b; x.loop = true; x.connect(vers); x.start(t); return x; }); this.joue = { nom, g, gb, s, tir: 0 };
     for (const n of Object.keys(this.airs)) if (n !== nom && n !== 'doudou' && n !== this.apres) delete this.airs[n];   // on ne garde que ce qui sert
   },
   tic() {
     const chez = chezNous(); this.voulu = chez ? 'doudou' : this.pour(num); this.apres = this.pour(chez ? num : Math.min(num + 1, NIVEAUX.length - 1));
     if (!this.on || AU.coupe) { if (this.joue) this.arrete(); return; } if (!this.airs[this.voulu]) this.prepare(this.voulu); else if (!this.airs[this.apres]) this.prepare(this.apres);
-    const c = AU.ctx; if (!c || c.state !== 'running') return; if (!this.g) { this.g = c.createGain(); this.g.connect(AU.m); }
+    const c = AU.cm; if (!c || c.state !== 'running') return; if (!this.g) { this.g = c.createGain(); this.g.connect(AU.mm); }
     if ((!this.joue || this.joue.nom !== this.voulu) && this.airs[this.voulu]) this.lance(this.voulu); const j = this.joue; if (!j) return;
     // Pendant la course la batterie monte dans les menus et au ralenti, l'air se fait plus discret (jamais de changement de vitesse : il se désaccorderait)
     const tir = !chez && S.phase === 'tir', t = c.currentTime, lent = tir && enScene(), etat = chez ? 1 : lent ? 4 : tir ? 2 : S.phase === 'fin' || !$('niveaux').hidden ? 3 : 0; if (etat === j.etat) return; j.etat = etat;
     this.g.gain.setTargetAtTime([.5, .62, .62, .3, .4][etat], t, .15); j.gb.gain.setTargetAtTime([.45, 1, 1.25, .4, .3][etat], t, .08);
   } };
 setInterval(() => MU.tic(), 60);
-document.addEventListener('visibilitychange', () => { const c = AU.ctx; if (c) document.hidden ? c.suspend() : c.resume(); });
+document.addEventListener('visibilitychange', () => { document.hidden ? AU.dort() : AU.reveille(); });
 // Les navigateurs n'autorisent le son qu'après un geste terminé : on guette tous les gestes, et on relance s'il s'est coupé
-for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!AU.ctx || AU.ctx.state !== 'running') { AU.init(); if (AU.ctx) AU.ctx.onstatechange = () => MU.tic(); } }, { capture: true, passive: true });
+for (const e of ['pointerup', 'touchend', 'click', 'keydown']) addEventListener(e, () => { if (!AU.ctx || AU.ctx.state !== 'running' || AU.cm.state !== 'running') { AU.init(); if (AU.cm) AU.cm.onstatechange = () => MU.tic(); } }, { capture: true, passive: true });
 addEventListener('focus', () => { if (AU.ctx) AU.init(); }); addEventListener('pageshow', () => { if (AU.ctx) AU.init(); });
 
 // =====================================================================
@@ -5482,7 +5486,7 @@ zone.addEventListener('pointerup', (e) => { if (!tire || e.pointerId !== tire.id
 zone.addEventListener('pointercancel', () => { tire = null; });
 $('reste').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || S.phase === 'tir' || S.phase === 'fin' || tire) return; AU.init(); S.choix = +b.dataset.i; if (S.phase === 'vise') choisitSaucisse(saucisse()); popS = 1; AU.note(420, .08, 'triangle', .2, 640); majHud(); };
 $('refaire').onclick = $('rejouer').onclick = () => { AU.init(); recommence(); };
-$('son').onclick = () => { AU.init(); AU.coupe = !AU.coupe; SAVE.muet = AU.coupe; garde(); $('son').setAttribute('aria-pressed', AU.coupe); $('son').setAttribute('aria-label', AU.coupe ? 'Remettre le son' : 'Couper le son'); };
+$('son').onclick = () => { AU.init(); AU.muet(!AU.coupe); SAVE.muet = AU.coupe; garde(); $('son').setAttribute('aria-pressed', AU.coupe); $('son').setAttribute('aria-label', AU.coupe ? 'Remettre le son' : 'Couper le son'); };
 
 // =====================================================================
 // BOUCLE
