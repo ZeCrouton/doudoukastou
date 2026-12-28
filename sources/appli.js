@@ -22,7 +22,7 @@ async function chercheMaj() {
   MAJ.charge = false;
 }
 function appliqueMaj() {
-  if (!MAJ.vue || AC.part || !chezNous() && $('niveaux').hidden) return;
+  if (!MAJ.vue || !$('garderobe').hidden || (chezNous() ? AC.part : $('niveaux').hidden)) return;   // AC.part garde sa valeur une fois l'accueil quitté : ne la regarder qu'à l'accueil
   try { if (+sessionStorage.getItem('kastou_maj') === MAJ.vue) return; sessionStorage.setItem('kastou_maj', MAJ.vue); } catch (e) { return; }   // un seul rechargement par version
   garde(); location.reload();
 }

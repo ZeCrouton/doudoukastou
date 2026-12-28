@@ -3,10 +3,10 @@
 // La courbe monte toujours un peu mais ne descend jamais sous un plancher, quel que soit le nombre de niveaux.
 const fs=require('fs');
 const dent=(n)=>-1.5*(((n-1)%5)-2);                                   // chaque monde commence un peu plus doux et finit un peu plus corsé
-const cran=(n)=>Math.max(0,Math.min(1,(n-5)/10));                    // petit cran de plus (28 déc. 2026), qui arrive en douceur entre les niveaux 6 et 15
-const C1=(n)=>Math.max(50,55+33*Math.exp(-(n-1)/35)+dent(n)-6*cran(n));                      // débutant : 1 étoile (en %)
-const C2=(n)=>30+25*Math.exp(-(n-1)/35)+dent(n)-5*cran(n);                      // habitué : 2 étoiles
-const C3=(n)=>20+20*Math.exp(-(n-1)/30)+dent(n);                      // expert : 3 étoiles
+const cran=(n)=>Math.max(0,Math.min(1,(n-3)/9));                     // difficulté relevée deux fois le 28 déc. 2026 à la demande de Nico, en douceur entre les niveaux 4 et 12
+const C1=(n)=>Math.max(45,55+33*Math.exp(-(n-1)/35)+dent(n)-14*cran(n));                      // débutant : 1 étoile (en %)
+const C2=(n)=>30+25*Math.exp(-(n-1)/35)+dent(n)-12*cran(n);                      // habitué : 2 étoiles
+const C3=(n)=>20+20*Math.exp(-(n-1)/30)+dent(n)-3*cran(n);                      // expert : 3 étoiles
 const MAXN=(n)=>5+5*Math.exp(-(n-1)/20);                              // débutant : 3 étoiles, pas plus que ça
 const L=fs.readFileSync('niveaux.js','utf8').split('\n'),a=Object.assign({},...process.argv.slice(2).map(x=>JSON.parse(fs.readFileSync(x))));
 const q=(l,p)=>{const s=l.map(x=>x[3]===2?1e9:x[0]).sort((x,y)=>y-x);return s[Math.min(s.length-1,Math.max(0,Math.round(p/100*s.length)-1))];};
