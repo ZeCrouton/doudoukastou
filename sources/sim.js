@@ -29,6 +29,21 @@ const debout = (o) => o.etat === 0, compte = (o) => !o.T.malus && !o.T.ressort &
 // Cloisons à l'intérieur de la pièce
 function cloisons(b, r, e, cb) { for (const m of S.murs) { const c = touche(m, b.x, b.z, r); if (!c) continue; b.x += c.nx * c.p; b.z += c.nz * c.p; const q = b.vx * c.nx + b.vz * c.nz; if (q < 0) { b.vx -= (1 + e) * q * c.nx; b.vz -= (1 + e) * q * c.nz; cb && cb(); } } }
 const barre = (x0, z0, x1, z1) => { if (!S.murs.length) return false; const n = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / .3); for (let i = 1; i < n; i++) { const x = lerp(x0, x1, i / n), z = lerp(z0, z1, i / n); for (const m of S.murs) if (touche(m, x, z, .35)) return true; } return false; };
+// Contourner les cloisons : la pièce est quadrillée, puis on compte les pas depuis la saucisse en évitant les murs. Doudou descend vers les plus petits nombres
+const MAILLE = .25, passe = (x, z, r) => !S.murs.some((m) => touche(m, x, z, r));
+function chemin(x, z) {
+  const nx = Math.floor(2 * (LX - .5) / MAILLE) + 1, nz = Math.floor(2 * (LZ - .5) / MAILLE) + 1, X = (i) => .5 - LX + i * MAILLE, Z = (j) => .5 - LZ + j * MAILLE;
+  if (!NIV.libre) NIV.libre = Uint8Array.from({ length: nx * nz }, (_, k) => +passe(X(k % nx), Z(Math.floor(k / nx)), .805));
+  const D = new Int32Array(nx * nz).fill(-1), F = [], droit = (a, b) => { for (let t = 0; t <= 8; t++) if (!passe(lerp(x, a, t / 8), lerp(z, b, t / 8), .02)) return false; return true; };
+  let m = 1e9; const A = []; for (let k = 0; k < D.length; k++) if (NIV.libre[k]) { const a = X(k % nx), b = Z(Math.floor(k / nx)), q = Math.hypot(a - x, b - z); if (q < 1.8 && droit(a, b)) { A.push([k, q]); m = Math.min(m, q); } }
+  for (const [k, q] of A) if (q < m + .3) { D[k] = 0; F.push(k); }
+  const T = NIV.z.filter((p) => p[0] === 'trou'), case1 = (a, b) => clamp(Math.round((b - Z(0)) / MAILLE), 0, nz - 1) * nx + clamp(Math.round((a - X(0)) / MAILLE), 0, nx - 1);   // les terriers sont des raccourcis
+  const L = T.map((p) => { const q = T.find((u) => u !== p && u[3] === p[3]); return [case1(p[1], p[2]), case1(q[1], q[2]), p, q]; });
+  for (let t = 0; t < F.length; t++) { const k = F[t], i = k % nx; for (const q of [i ? k - 1 : -1, i < nx - 1 ? k + 1 : -1, k - nx, k + nx, ...L.filter((l) => l[1] === k).map((l) => l[0])]) if (q >= 0 && q < D.length && NIV.libre[q] && D[q] < 0) { D[q] = D[k] + 1; F.push(q); } }
+  return { x, z, nx, nz, D, X, Z, T: L.filter(([a, b]) => D[b] >= 0 && D[a] === D[b] + 1) };
+}
+// Le point du chemin le plus proche de la saucisse que Doudou peut rejoindre tout droit
+function etape(C, x, z) { let b = null, n = 1e9; const i0 = Math.round((x - C.X(0)) / MAILLE), j0 = Math.round((z - C.Z(0)) / MAILLE); for (let j = Math.max(0, j0 - 9); j <= Math.min(C.nz - 1, j0 + 9); j++) for (let i = Math.max(0, i0 - 9); i <= Math.min(C.nx - 1, i0 + 9); i++) { const d = C.D[j * C.nx + i]; if (d < 0) continue; const a = C.X(i), c = C.Z(j), q = d + Math.hypot(a - x, c - z) * .01; if (q >= n) continue; let ok = true; for (let t = 1; t <= 8 && ok; t++) ok = passe(lerp(x, a, t / 8), lerp(z, c, t / 8), Math.min(.7, .1 + t * .15)); if (ok) { n = q; b = [a, c]; } } return b; }
 // Ce qu'il reste à casser pour finir : une sorte d'objet (NIV.c) ou tout
 const vise1 = (o) => compte(o) && (!NIV.c || NIV.c[0] === '*' || o.type === NIV.c[0]), restants = () => S.obj.reduce((n, o) => n + (vise1(o) && o.etat !== 2 ? 1 : 0), 0);
 const tapis = (b, dt) => { for (const p of NIV.z) if (p[0] === 'tapis' && dans(p, b.x, b.z)) { b.x += p[5] * dt; b.z += p[6] * dt; } };   // tapis roulant : emporte la saucisse et Doudou
@@ -55,7 +70,7 @@ function demenage(c) { const a = S.obj[c.o]; let m = 1e9, n = -1; S.obj.forEach(
 // Le seau se renverse : quatre balles partent en éventail devant Doudou
 function renverse(o, vx, vz) { const h = Math.atan2(vz, vx) || 0; S.balles = [-.75, .5, -.2, 1.05].map((e, i) => ({ x: o.x, z: o.z, vx: Math.cos(h + e) * (9 + i * 1.7), vz: Math.sin(h + e) * (9 + i * 1.7) })); S.nb = 0; S.distrait = 4.2; S.perdu = S.combo; S.combo = 0; fx('seau', o); }
 function lance(ang, force) { S.type = saucisse(); S.lot[S.choix] = null; S.choix = Math.max(0, S.lot.findIndex((x) => x));               // ang : 0 = tout droit vers le haut, positif = vers la droite
-  const v = lerp(REG.vmin, REG.vmax, force) * SAUC[S.type].f * (1 + (ECH - 1) * .35); S.reste--; S.phase = 'tir'; S.t = 0; S.combo = 0; S.tirScore = 0; S.rebonds = 0; S.folie = 0; S.peur = 0; S.distrait = 0; S.balles = []; S.att = 0; S.oubli = false; S.griffe = false; S.sorti = null; S.glisse = false; S.ip = 0; S.sauts = []; S.canons = []; for (const o of S.obj) if (!o.T.tourne) o.x = o.x0;
+  const v = lerp(REG.vmin, REG.vmax, force) * SAUC[S.type].f * (1 + (ECH - 1) * .35); S.reste--; S.phase = 'tir'; S.t = 0; S.combo = 0; S.tirScore = 0; S.rebonds = 0; S.folie = 0; S.peur = 0; S.distrait = 0; S.balles = []; S.att = 0; S.oubli = false; S.griffe = false; S.sorti = null; S.glisse = false; S.ip = 0; S.bute = 0; S.cale = 0; S.saute = 0; S.route = null; S.sauts = []; S.canons = []; for (const o of S.obj) if (!o.T.tourne) o.x = o.x0;
   Object.assign(S.s, { x: LANCE.x, z: LANCE.z, vx: Math.sin(ang) * v, vz: -Math.cos(ang) * v, actif: true });
   S.piste = [[LANCE.x, LANCE.z]]; S.pt = 0; fx('lance', force);
 }
@@ -80,7 +95,7 @@ function pas() {
   if (NIV.tr) { S.tm += dt; rouleTrain(); }
   // --- Saucisse
   let v = Math.hypot(s.vx, s.vz); if (S.folie) v = 0; else {
-  if (v > 0) { const nv = Math.max(0, v - REG.frein * frotte(s.x, s.z) * dt); s.vx *= nv / v; s.vz *= nv / v; v = nv; }
+  if (v > 0) { const nv = Math.max(0, v - (REG.frein * frotte(s.x, s.z) + 6 * Math.max(0, S.t - S.att - 6)) * dt); s.vx *= nv / v; s.vz *= nv / v; v = nv; }
   for (const p of NIV.z) if (p[0] === 'vent' && Math.abs(s.x - p[1]) < p[3] / 2 && Math.abs(s.z - p[2]) < p[4] / 2) { s.vx += p[5] * dt; s.vz += p[6] * dt; }
   s.x += s.vx * dt; s.z += s.vz * dt; tapis(s, dt);
   NIV.z.forEach((p, i) => { if (p[0] !== 'canon' || S.canons.includes(i) || Math.hypot(s.x - p[1], s.z - p[2]) > .62) return; S.canons = [...S.canons, i]; s.x = p[1]; s.z = p[2]; s.vx = Math.sin(p[3]) * 19; s.vz = -Math.cos(p[3]) * 19; S.piste.push([s.x, s.z]); fx('canon', p); });   // canon : avale la saucisse et la renvoie, une fois par tir
@@ -96,6 +111,13 @@ function pas() {
     for (let j = Math.min(der, S.ip + 45); j > S.ip; j--) if (!S.sauts.some(([k]) => k >= S.ip && k < j) && Math.hypot(S.piste[j][0] - d.x, S.piste[j][1] - d.z) < 1) { S.ip = j; break; }
     const h = S.sauts.find(([k]) => k >= S.ip); if (h && Math.hypot(h[1][1] - d.x, h[1][2] - d.z) < .95) { d.x = h[2][1]; d.z = h[2][2]; S.ip = h[0] + 1; fx('trou', h[1], h[2]); }
     if (h || barre(d.x, d.z, cx, cz)) { const k = Math.min(der, S.ip + 14, h ? h[0] : der); [cx, cz] = S.piste[k]; if (barre(d.x, d.z, cx, cz)) [cx, cz] = S.piste[Math.min(der, S.ip + 4)]; }
+    // Elle bute contre une cloison et la saucisse est de l'autre côté : elle fait le tour, ou passe par un terrier
+    if (!(S.distrait > 0) && !S.folie && !(S.peur > 0) && S.t > .8) {
+      if (!barre(d.x, d.z, s.x, s.z)) { S.route = null; S.bute = 0; } else if (Math.hypot(d.vx, d.vz) < 2) S.bute += dt; else if (S.t - S.att > 4.5) S.bute += dt * .5;
+      if (S.bute > (lent ? .15 : .45)) { if (!S.route || Math.hypot(S.route.x - s.x, S.route.z - s.z) > .5) S.route = chemin(s.x, s.z);
+        const u = S.route.T.find(([, , p]) => Math.hypot(p[1] - d.x, p[2] - d.z) < .7); if (u) { d.x = u[3][1]; d.z = u[3][2]; fx('trou', u[2], u[3]); }
+        const e = etape(S.route, d.x, d.z); if (e) [cx, cz] = e; }
+    }
   }
   if (S.distrait > 0) {                    // baballes : la saucisse attendra
     S.att += dt; S.distrait -= dt; for (const b of S.balles) { const n = Math.hypot(b.vx, b.vz), q = n ? Math.max(0, n - 4.5 * dt) / n : 0; b.vx *= q; b.vz *= q; b.x += b.vx * dt; b.z += b.vz * dt; murs(b, .2, .8); cloisons(b, .2, .8); for (const o of S.obj) if (debout(o)) { const k = touche(o, b.x, b.z, .2); if (k) { b.x += k.nx * k.p; b.z += k.nz * k.p; const w = b.vx * k.nx + b.vz * k.nz; if (w < 0) { b.vx -= 1.8 * w * k.nx; b.vz -= 1.8 * w * k.nz; } } } }
@@ -107,7 +129,9 @@ function pas() {
   if (S.peur > 0) S.peur -= dt; else { d.vx += ax * m; d.vz += az * m; }
   d.derape = f > 7 ? Math.min(1, f / 16) : 0; d.x += d.vx * dt; d.z += d.vz * dt; tapis(d, dt);
   cloisons(d, Math.min(RD, .8), .3); murs(d, RD, .35, () => { if (Math.hypot(d.vx, d.vz) > 3) fx('mur'); });
-  for (const o of S.obj) if (debout(o) && o.T.ressort && S.t < 6.5) { const c = touche(o, d.x, d.z, RD); if (c) { d.x += c.nx * c.p; d.z += c.nz * c.p; const q = d.vx * c.nx + d.vz * c.nz; if (q < 0) { d.vx -= 1.3 * q * c.nx; d.vz -= 1.3 * q * c.nz; } } }
+  if (Math.hypot(d.vx, d.vz) < 1.2 && S.t > .8 && !S.folie && Math.hypot(s.x - d.x, s.z - d.z) > 1.5) S.cale += dt; else S.cale = 0;
+  if (S.cale > .3) S.saute = .8; if (S.saute > 0) S.saute -= dt;   // calée contre un ressort : elle saute par-dessus
+  for (const o of S.obj) if (debout(o) && o.T.ressort && S.t < 6.5 && !(S.saute > 0)) { const c = touche(o, d.x, d.z, RD); if (c) { d.x += c.nx * c.p; d.z += c.nz * c.p; const q = d.vx * c.nx + d.vz * c.nz; if (q < 0) { d.vx -= 1.3 * q * c.nx; d.vz -= 1.3 * q * c.nz; } } }
   for (const c of S.chats) if (c.o >= 0) {   // Doudou frôle la cachette : le chat griffe, elle détale à l'opposé
     const o = S.obj[c.o]; if (c.cd > 0) { c.cd -= dt; continue; } if (S.griffe || S.folie || S.peur > 0) continue;   // une seule griffure par tir
     const k = touche(o, d.x, d.z, RD + .75); if (!k) continue; const w = d.vx * k.nx + d.vz * k.nz; if (-w > CHARGE) continue;   // elle fonce droit dessus : trop tard pour griffer
@@ -121,7 +145,9 @@ function pas() {
   } }
   const mange = () => { S.phase = 'croque'; S.t = 0; s.actif = false; if (S.type === 'b') S.gros++; S.meilleurTir = Math.max(S.meilleurTir, S.tirScore); fx('croque'); };
   if (S.folie) { if (S.folie > 1.9) mange(); return; }
-  if ((v < REG.prise || S.t - S.att > 9) && S.t > .6 && Math.hypot(s.x - d.x, s.z - d.z) < RD + .22 || S.t - S.att > 10) { if (S.type === 'm') { S.folie = .001; S.fx0 = d.x; S.fz0 = d.z; S.fh = Math.atan2(d.vz, d.vx); s.actif = false; fx('pique'); } else mange(); }
+  const mur = () => S.murs.some((m) => [.2, .3, .4, .5, .6, .7, .8].some((u) => touche(m, lerp(d.x, s.x, u), lerp(d.z, s.z, u), .01)));   // pas de bouchée à travers une cloison
+  if (S.t - S.att > 13) { S.oubli = true; return; }   // jamais vu en pratique : elle renonce, plutôt que de se retrouver d'un coup sur la saucisse
+  if ((v < REG.prise || S.t - S.att > 9) && S.t > .6 && Math.hypot(s.x - d.x, s.z - d.z) < RD + .22 && !mur()) { if (S.type === 'm') { S.folie = .001; S.fx0 = d.x; S.fz0 = d.z; S.fh = Math.atan2(d.vz, d.vx); s.actif = false; fx('pique'); } else mange(); }
 }
 // Trajectoire jusqu'au premier rebond, pour les pointillés
 function vise(ang, force) { const RS = SAUC[saucisse()].r;
