@@ -1,0 +1,36 @@
+{
+  "id": "./",
+  "name": "Doudou Kastou",
+  "short_name": "Doudou Kastou",
+  "description": "Lance la saucisse, et laisse Doudou tout casser en lui courant après.",
+  "lang": "fr",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#2a1d52",
+  "theme_color": "#2a1d52",
+  "categories": [
+    "games"
+  ],
+  "icons": [
+    {
+      "src": "icone-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icone-ronde-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+DOUDOU KASTOU
+=============
+
+Dossier principal : la version à mettre en ligne
+  index.html, sw.js, manifest.webmanifest et les 4 icônes. Le dossier "sources" n'est pas nécessaire au jeu.
+  Pour jouer sur le PC : double-clic sur index.html.
+  L'installation, le hors ligne et la mise à jour automatique marchent seulement une fois le jeu en ligne.
+
+Dossier "sources" : pour modifier le jeu
+  sim.js        règles du jeu (tir, course de Doudou, chat, baballes)
+  niveaux.js    les 100 niveaux
+  types*.js     les objets
+  vue.js        affichage, menus, compteurs
+  garderobe.js  les chapeaux à gagner avec les étoiles
+  humour.js     Mémé, Bidouchon, taches      musique.js   les airs
+  gags.js       petites scènes               accueil.js   accueil et fluidité
+  appli.js      installation et mise à jour  page.html    textes et styles
+  Refaire le jeu :          python build.py
+  Version avec les boutons d'essai :  python build.py essai   (crée essai.html)
+
+Ajouter des niveaux : voir le début de outils/regle.js (mesure puis réglage automatique des objectifs).
