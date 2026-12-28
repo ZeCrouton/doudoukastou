@@ -5716,6 +5716,18 @@ function appliqueMaj() {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden) { appliqueMaj(); chercheMaj(); } }); setInterval(() => { appliqueMaj(); chercheMaj(); }, 30000); setTimeout(chercheMaj, 3000);
 
+// ---------- Retour arrière du téléphone : il ferme le panneau ouvert, mais ne fait jamais sortir du jeu ----------
+// Les navigateurs ignorent les étapes d'historique ajoutées sans geste : on en ajoute donc une par geste, jusqu'à trois (pour les retours très rapprochés)
+const RETOUR = { haut: 0, ici: () => history.state && history.state.kastou || 0 };
+RETOUR.haut = RETOUR.ici();
+const poseRetour = () => { const k = RETOUR.ici(); if (k < RETOUR.haut || k >= 3) return; try { history.pushState({ kastou: k + 1 }, ''); RETOUR.haut = k + 1; } catch (e) {} };
+addEventListener('pointerup', poseRetour, { capture: true, passive: true });
+addEventListener('popstate', () => {
+  const k = RETOUR.ici(); if (k >= RETOUR.haut) { RETOUR.haut = k; return; }   // k plus petit : c'est un retour arrière, on se remet aussitôt en haut
+  if (!$('garderobe').hidden) $('r-ferme').click(); else if (!$('niveaux').hidden) $('ferme').click();
+  history.go(RETOUR.haut - k);
+});
+
 
 // =====================================================================
 // DÉPART
