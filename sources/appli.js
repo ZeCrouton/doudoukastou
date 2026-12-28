@@ -21,6 +21,11 @@ async function chercheMaj() {
   } catch (e) {}
   MAJ.charge = false;
 }
+// En fin de niveau, on en profite aussi : le jeu se recharge et reprend directement au niveau n, sans repasser par l'accueil
+function majSuite(n) {
+  if (!MAJ.vue) return false; try { if (+sessionStorage.getItem('kastou_maj') === MAJ.vue) return false; sessionStorage.setItem('kastou_maj', MAJ.vue); sessionStorage.setItem('kastou_suite', 1); } catch (e) { return false; }
+  SAVE.dernier = n; garde(); location.reload(); return true;
+}
 function appliqueMaj() {
   if (!MAJ.vue || !$('garderobe').hidden || (chezNous() ? AC.part : $('niveaux').hidden)) return;   // AC.part garde sa valeur une fois l'accueil quitté : ne la regarder qu'à l'accueil
   try { if (+sessionStorage.getItem('kastou_maj') === MAJ.vue) return; sessionStorage.setItem('kastou_maj', MAJ.vue); } catch (e) { return; }   // un seul rechargement par version

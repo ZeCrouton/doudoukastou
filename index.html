@@ -5500,7 +5500,7 @@ $('liste').onclick = (e) => { const b = e.target.closest('button'); if (b && !b.
 $('carte').onclick = $('f-menu').onclick = () => { AU.init(); menu(); }; if ($('voirgag')) $('voirgag').onclick = () => { $('niveaux').hidden = true; if (S.phase === 'vise' || S.phase === 'fin') joueGag(); };
 $('ferme').onclick = () => { $('niveaux').hidden = true; if (coupe && !chezNous()) annonce1(); };
 $('musique').onclick = () => { MU.on = !MU.on; SAVE.mus = MU.on; garde(); $('musique').textContent = MU.on ? 'Musique : oui' : 'Musique : non'; }; MU.on = SAVE.mus !== false; $('musique').textContent = MU.on ? 'Musique : oui' : 'Musique : non';
-if ($('debloque')) $('debloque').onclick = () => { SAVE.tout = true; garde(); menu(); }; $('suivant').onclick = () => { AU.init(); va(num + 1); };
+if ($('debloque')) $('debloque').onclick = () => { SAVE.tout = true; garde(); menu(); }; $('suivant').onclick = () => { AU.init(); if (!majSuite(num + 1)) va(num + 1); };
 
 // ---------- Commande : on tire l'élastique n'importe où sur l'écran ----------
 let tire = null;                           // { id, x0, z0, dx, dz }
@@ -5511,7 +5511,7 @@ zone.addEventListener('pointermove', (e) => { if (!tire || e.pointerId !== tire.
 zone.addEventListener('pointerup', (e) => { if (!tire || e.pointerId !== tire.id) return; const v = visee(); tire = null; if (v) { lance(v.ang, v.f); recul = 1; majHud(); } });
 zone.addEventListener('pointercancel', () => { tire = null; });
 $('reste').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || S.phase === 'tir' || S.phase === 'fin' || tire) return; AU.init(); S.choix = +b.dataset.i; if (S.phase === 'vise') choisitSaucisse(saucisse()); popS = 1; AU.note(420, .08, 'triangle', .2, 640); majHud(); };
-$('refaire').onclick = $('rejouer').onclick = () => { AU.init(); recommence(); };
+$('refaire').onclick = () => { AU.init(); recommence(); }; $('rejouer').onclick = () => { AU.init(); if (!majSuite(num)) recommence(); };
 $('son').onclick = () => { AU.init(); AU.muet(!AU.coupe); SAVE.muet = AU.coupe; garde(); $('son').setAttribute('aria-pressed', AU.coupe); $('son').setAttribute('aria-label', AU.coupe ? 'Remettre le son' : 'Couper le son'); };
 
 // =====================================================================
@@ -5735,6 +5735,11 @@ async function chercheMaj() {
   } catch (e) {}
   MAJ.charge = false;
 }
+// En fin de niveau, on en profite aussi : le jeu se recharge et reprend directement au niveau n, sans repasser par l'accueil
+function majSuite(n) {
+  if (!MAJ.vue) return false; try { if (+sessionStorage.getItem('kastou_maj') === MAJ.vue) return false; sessionStorage.setItem('kastou_maj', MAJ.vue); sessionStorage.setItem('kastou_suite', 1); } catch (e) { return false; }
+  SAVE.dernier = n; garde(); location.reload(); return true;
+}
 function appliqueMaj() {
   if (!MAJ.vue || !$('garderobe').hidden || (chezNous() ? AC.part : $('niveaux').hidden)) return;   // AC.part garde sa valeur une fois l'accueil quitté : ne la regarder qu'à l'accueil
   try { if (+sessionStorage.getItem('kastou_maj') === MAJ.vue) return; sessionStorage.setItem('kastou_maj', MAJ.vue); } catch (e) { return; }   // un seul rechargement par version
@@ -5761,7 +5766,7 @@ addEventListener('popstate', () => {
 let avant = 0, arret = false;
 function boucle(t) { if (arret) return; requestAnimationFrame(boucle); const dt = (t - avant) / 1000; if (dt <= 0) return; if (dt > .5) { avant = t; FL.saut = 25; return; } if (saute(dt)) { FL.t.length = 0; return; } avant = t; image(Math.min(dt, .05)); if ($('niveaux').hidden && !(palier <= 3 && T - FL.doigt > 4.9 && !chezNous())) mesure(dt); }
 addEventListener('resize', cadre); document.addEventListener('visibilitychange', () => { FL.saut = 40; FL.t.length = 0; });
-let depart = clamp(SAVE.dernier | 0, 0, NIVEAUX.length - 1); if (!ouvert(depart)) depart = 0; NIV = NIVEAUX[depart]; taille(NIV); S = neuf(); majHud(); cadre(); va(depart); if (SAVE.muet) { AU.coupe = true; $('son').setAttribute('aria-pressed', true); $('son').setAttribute('aria-label', 'Remettre le son'); } accueil(); AU.init(); MU.tic(); if (document.fonts) document.fonts.ready.then(cadre);
+let depart = clamp(SAVE.dernier | 0, 0, NIVEAUX.length - 1); if (!ouvert(depart)) depart = 0; NIV = NIVEAUX[depart]; taille(NIV); S = neuf(); majHud(); cadre(); va(depart); if (SAVE.muet) { AU.coupe = true; $('son').setAttribute('aria-pressed', true); $('son').setAttribute('aria-label', 'Remettre le son'); } accueil(); try { if (sessionStorage.getItem('kastou_suite')) { sessionStorage.removeItem('kastou_suite'); finAccueil(); } } catch (e) {} AU.init(); MU.tic(); if (document.fonts) document.fonts.ready.then(cadre);
 requestAnimationFrame((t) => { avant = t; boucle(t); });
 
 </script>

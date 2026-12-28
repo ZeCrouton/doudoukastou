@@ -267,7 +267,7 @@ $('liste').onclick = (e) => { const b = e.target.closest('button'); if (b && !b.
 $('carte').onclick = $('f-menu').onclick = () => { AU.init(); menu(); }; if ($('voirgag')) $('voirgag').onclick = () => { $('niveaux').hidden = true; if (S.phase === 'vise' || S.phase === 'fin') joueGag(); };
 $('ferme').onclick = () => { $('niveaux').hidden = true; if (coupe && !chezNous()) annonce1(); };
 $('musique').onclick = () => { MU.on = !MU.on; SAVE.mus = MU.on; garde(); $('musique').textContent = MU.on ? 'Musique : oui' : 'Musique : non'; }; MU.on = SAVE.mus !== false; $('musique').textContent = MU.on ? 'Musique : oui' : 'Musique : non';
-if ($('debloque')) $('debloque').onclick = () => { SAVE.tout = true; garde(); menu(); }; $('suivant').onclick = () => { AU.init(); va(num + 1); };
+if ($('debloque')) $('debloque').onclick = () => { SAVE.tout = true; garde(); menu(); }; $('suivant').onclick = () => { AU.init(); if (!majSuite(num + 1)) va(num + 1); };
 
 // ---------- Commande : on tire l'élastique n'importe où sur l'écran ----------
 let tire = null;                           // { id, x0, z0, dx, dz }
@@ -278,7 +278,7 @@ zone.addEventListener('pointermove', (e) => { if (!tire || e.pointerId !== tire.
 zone.addEventListener('pointerup', (e) => { if (!tire || e.pointerId !== tire.id) return; const v = visee(); tire = null; if (v) { lance(v.ang, v.f); recul = 1; majHud(); } });
 zone.addEventListener('pointercancel', () => { tire = null; });
 $('reste').onclick = (e) => { const b = e.target.closest('button'); if (!b || b.disabled || S.phase === 'tir' || S.phase === 'fin' || tire) return; AU.init(); S.choix = +b.dataset.i; if (S.phase === 'vise') choisitSaucisse(saucisse()); popS = 1; AU.note(420, .08, 'triangle', .2, 640); majHud(); };
-$('refaire').onclick = $('rejouer').onclick = () => { AU.init(); recommence(); };
+$('refaire').onclick = () => { AU.init(); recommence(); }; $('rejouer').onclick = () => { AU.init(); if (!majSuite(num)) recommence(); };
 $('son').onclick = () => { AU.init(); AU.muet(!AU.coupe); SAVE.muet = AU.coupe; garde(); $('son').setAttribute('aria-pressed', AU.coupe); $('son').setAttribute('aria-label', AU.coupe ? 'Remettre le son' : 'Couper le son'); };
 
 // =====================================================================
