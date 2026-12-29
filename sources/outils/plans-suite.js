@@ -1,7 +1,7 @@
 // NIVEAUX 101 À 130 : six mondes plus exigeants. Même principe que plans.js (une fonction par niveau), qui charge ce fichier.
 // Ici chaque niveau a un « verrou » : un détail à comprendre avant de tirer. Un tir au hasard ne doit pas suffire (voir outils/hasard.js).
 // META : lieu, L = demi-tailles, s = saucisses, t = lesquelles, c = cible, l = place du tir, p = côté du panier, nuit
-module.exports=({P,o,li,an,chem,pts,m,z,chat})=>{
+module.exports=({P,o,li,an,chem,pts,m,z,chat,C})=>{
 // boîte aux murs épais : o = ouvertures, ex. {s:[dx,largeur]} pour une porte côté joueur
 const boite=(x,y,w,d,ouv={})=>{const e=.35;for(const [c,h] of [['n',1],['s',1],['o',0],['e',0]]){const L=h?w+e:d+e,cx=x+(c==='e'?w/2:c==='o'?-w/2:0),cy=y+(c==='s'?d/2:c==='n'?-d/2:0),q=ouv[c];
   const pan=(a,b)=>{if(b-a>.3)h?m(cx+(a+b)/2,cy,b-a,e):m(cx,cy+(a+b)/2,e,b-a);};if(!q)pan(-L/2,L/2);else{pan(-L/2,q[0]-q[1]/2);pan(q[0]+q[1]/2,L/2);}}};
@@ -9,7 +9,7 @@ const M={};
 // ---------- 21 Brocante : les vases de Mémé sont partout, il faut passer à côté ----------
 M[101]={lieu:20,L:[6,10.25],s:3,t:'nnb'};
 P[101]=()=>{li('mamie',-1.7,3.4,-1.7,-3.4,3);li('mamie',1.7,1.7,1.7,-5.1,3);li('toile',-4.4,2.4,-4.4,-4.6,5,1.57);li('amphore',4.4,2.4,4.4,-4.4,5);pts(['vitrine',[-2.2,-7.6],[0,-8],[2.2,-7.6]],['lampe',[-1.1,-6.6],[1.1,-6.6]],['trophees',[-4.6,-9,.7],[4.6,-9,-.7]],['tasses',[-3,-1],[3,-1]],['velo',[0,-9.7]]);};
-M[102]={lieu:20,L:[6,10.25],s:6,t:'nnbnnn',c:['horloge','horloges','horloge','toutes les']};
+M[102]={lieu:20,L:[6,10.25],s:7,t:'nnbnnnn',c:['horloge','horloges','horloge','toutes les']};
 P[102]=()=>{m(-3.4,-1.2,2.8,.35);m(3.6,-3.6,2.8,.35);m(-.4,-7,3,.35);pts(['horloge',[-3.6,-2.6],[3.8,-5],[-.4,-8.8]],['mamie',[0,-1.2],[-3.4,1.2]],['toile',[-4.8,-8.4,.6]],['tasses',[1.6,-1.8],[-1.4,-4.4]],['velo',[4.6,1.4,1.57]],['lampe',[2.6,-8.6]],['amphore',[-5,4]]);};
 M[103]={lieu:20,L:[6.2,10.45],s:2,t:'nn'};
 P[103]=()=>{m(0,-1.4,12.4,.35);z('trou',4.9,2.4,1);z('trou',-5,-2.8,1);chem('toile',[[-3.6,-3],[1.6,-3.2],[4.6,-4.6],[4.2,-7.4],[0,-8.4],[-4.4,-7.4]],1.35);pts(['vitrine',[-1.6,-5.8],[1.4,-5.8]],['mamie',[-1.4,1],[2.6,.6]],['amphore',[-4.8,2.6],[.6,0]],['chaise',[-3.4,0],[4.8,-.4]],['trophees',[0,-9.9]]);};
@@ -33,7 +33,7 @@ M[111]={lieu:22,L:[6,10.45],s:3,t:'nmn'};
 P[111]=()=>{z('tapis',-4.4,-2,2,11,0,-6);z('tapis',0,-8.8,7,2,6,0);z('tapis',4.4,-4.4,2,8.4,0,5);m(-3,-1.4,.35,9);m(3,-3,.35,7.4);pts(['cadeaux',[-4.6,-4.6],[-1.6,-8.8],[1.2,-8.8],[4.4,-7.6],[4.4,-4.4],[4.4,-1.4]],['fusee',[0,-1.6]],['ours',[-1.4,-3.8],[1.4,-3.8]],['cubes',[0,-6]],['poupees',[0,-10]],['mamie',[0,1.8]],['sapin',[5,2],[-1.8,0]]);};
 M[112]={lieu:22,L:[6.2,10.45],s:2,t:'nm',l:3.6,p:-1};
 P[112]=()=>{boite(-1.8,-4.8,5.8,5.6,{s:[1.5,2.5]});pts(['popcorn',[-3.6,-6.4],[-.2,-6.4]],['cadeaux',[-3.8,-4.6],[-2.6,-3.2],[-1.9,-6.7]],['poupees',[-2,-5]],['fusee',[-.8,-4],[-4,-3]],['cubes',[.4,-4.6]],['ours',[-3,-5.6]],['sapin',[4.8,-8],[-5.2,1.6],[4.6,-1]],['mamie',[4.8,2.2],[-2.6,.4]],['bonhomme',[-3.4,-9.4]]);};
-M[113]={lieu:22,L:[6.2,10.65],s:4,t:'nmbn',c:['cadeaux','piles de cadeaux','pile de cadeaux','toutes les']};
+M[113]={lieu:22,L:[6.2,10.65],s:5,t:'nmbnn',c:['cadeaux','piles de cadeaux','pile de cadeaux','toutes les']};
 P[113]=()=>{z('glace',0,-2,12,5);m(-3.4,-5.8,.35,3);m(-.2,-5.8,.35,3);m(3,-5.8,.35,3);m(-.2,-7.4,6.8,.35);pts(['cadeaux',[-1.8,-6.4],[4.8,-6.6],[-4.8,-9.2]],['sapin',[-1.8,-3.2],[1.6,-9.4]],['ours',[1.4,-6.4]],['mamie',[.4,-1.8],[-4.8,-3.6]],['luge',[.6,1.4,.8]],['bonhomme',[-4.4,.4],[4.8,-1.4]],['fusee',[4.8,-9.6]]);};
 M[114]={lieu:22,L:[6.2,10.85],s:3,t:'nnm',l:1.6};
 P[114]=()=>{z('laine',.6,6.6);z('glace',-2.4,-1,5.4,7);m(3.2,-1.6,.35,6);an(['cadeaux','fusee','cubes'],-1.8,-1.2,2.1,7,{d:20,f:340});pts(['mamie',[-1.8,-1.2],[.9,-6.4]],['ours',[4.8,-3.4],[4.8,-.6]],['poupees',[4.7,-6]],['sapin',[-5,-7.6],[-5.2,2.8]],['luge',[-2,-8.6,.7]],['cadeaux',[3.4,-9.4]]);};
@@ -72,4 +72,5 @@ M[129]={lieu:25,L:[6.6,11.25],s:1,t:'b',l:-2.6};
 P[129]=()=>{m(0,-1.6,13.2,.35);z('canon',4.8,4,-1.2);z('trou',-4.8,.28,1);z('trou',5.2,-3.2,1);chem('vins',[[3.6,-3.4],[-1.4,-3.6],[-4.8,-5],[-4,-8.6],[.4,-9.4],[4.2,-7.6]],1.4);pts(['piano',[-1,-6.4]],['verres',[1.4,-5.4],[2,-7.4]],['bar',[0,-10.8]],['mamie',[-1,.6],[2,.2]],['chandelier',[-5.6,3.4]],['gateau',[5.4,0]]);};
 M[130]={lieu:25,L:[6.8,11.85],s:5,t:'nmbnm'};
 P[130]=()=>{o('montee',0,-4.2);boite(-4.6,-8.4,3.8,4,{e:[-.8,1.9]});boite(4.6,-8.4,3.8,4,{o:[.8,1.9]});z('canon',-5.6,4,.75);z('trou',5.6,2.6,1);z('trou',4.8,-9.2,1);an('mamie',0,-4.2,3,5,{d:-120,f:120});pts(['trone',[-5.4,-7.4],[-5.4,-9.4]],['tresor',[-3.9,-9.6],[5.4,-7.4],[3.8,-7.2]],['vitrine',[-4,-7.2],[5.8,-8.6]],['verres',[3.4,-8.4]],['piano',[0,-9.4]],['vins',[-1.8,-11.3],[1.8,-11.3]],['cocotte',[-4.2,-8.4]],['bar',[-4.8,-1.4,1.57]],['chandelier',[0,3],[5.4,-1.6]]);};
+require('./plans-suite2.js')({P,M,boite,o,li,an,chem,pts,m,z,chat,C});
 return M;};

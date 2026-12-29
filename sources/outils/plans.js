@@ -122,8 +122,8 @@ P[98]=()=>{[[-4.6,1.4],[-1.6,-1.4],[1.6,-4.4],[4.4,-7.4]].forEach(([x,y],i)=>{m(
 P[99]=()=>{o('soucoupe',0,-3.8);for(const q of [0,180])an(['oxygene','cristaux','potager','cristaux','oxygene','cristaux','soucoupe'],0,-3.8,1.9,7,{d:q,f:q+235,R2:5.5,rz:1.1});pts(['rover',[-4.6,3,.5]],['ordi',[4.8,-10.2,-.5]],['antenne',[-5.4,-10.4],[5.4,3]],['drapeau',[0,2.6]],['mamie',[1.6,-1]],['seau',[-5.6,-4]]);C.chat=[];};
 P[100]=()=>{z('canon',-4.8,5,.42);z('canon',4.8,5,-.42);o('module',0,-4);an(['oxygene','cristaux'],0,-4,2.9,6,{d:30,f:330});an(['soucoupe','potager','rover','antenne'],0,-4,4.7,8,{d:-122,f:130,rz:1.15});pts(['montee',[0,2.6]],['tresor',[0,-10.9]],['trone',[-1.8,-10.9],[1.8,-10.9]],['ordi',[-5.4,-11,.5],[5.4,-11,-.5]],['cristaux',[-3,2.6],[3,2.6]],['oxygene',[-5.6,1.6],[5.6,1.6]],['mamie',[0,.1]],['drapeau',[-2.4,5],[2.4,5]]);C.chat=[];};
 
-// ---------- 21 à 26 : plans-suite.js ----------
-const META=require('./plans-suite.js')({P,o,li,an,chem,pts,m,z,chat});
+// ---------- 21 à 26 : plans-suite.js, 27 à 32 : plans-suite2.js ----------
+const META=require('./plans-suite.js')({P,o,li,an,chem,pts,m,z,chat,C:()=>C}); // 131 à 160 : plans-suite2.js
 
 // ---------- Écriture ----------
 const src=['types1.js','types2.js','types3.js','types4.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
@@ -131,7 +131,7 @@ const [TYPES,HOTES]=new Function("const TAU=6.283,clamp=(v,a,b)=>Math.max(a,Math
 const ronds=([t,x,z,a])=>{const T=TYPES[t];if(!T)throw Error('objet inconnu '+t);if(T.r)return [[x,z,T.r]];const L=Math.max(T.w,T.d),l=Math.min(T.w,T.d)/2,n=Math.max(1,Math.ceil((L-2*l)/(l*1.2))+1),R=[];for(let i=0;i<n;i++){const u=n>1?(i/(n-1)-.5)*(L-2*l):0,[p,q]=T.w>=T.d?[u,0]:[0,u];R.push([x+p*Math.cos(a)+q*Math.sin(a),z-p*Math.sin(a)+q*Math.cos(a),l]);}return R;};
 if(require.main===module){
 const f=process.argv[2]||'niveaux.js',seul=process.argv[3]?process.argv[3].split(',').map(Number):null,L=fs.readFileSync(f,'utf8').split('\n');
-for(const k in META){const n=+k,N=META[k],i=L.findIndex((l)=>l.startsWith('];'));if(!L[n+1]||L[n+1].startsWith('];')){if(!L[i-1].endsWith(','))L[i-1]+=',';L.splice(i,0,'  '+JSON.stringify({...N,o:[],e:N.c?[1,2,3]:[1000,2000,3000],z:[]})+',');}else{const V=JSON.parse(L[n+1].trim().replace(/,$/,''));L[n+1]='  '+JSON.stringify({...N,...(V.m&&{m:V.m}),...(V.ch&&{ch:V.ch}),o:V.o,e:V.e,z:V.z})+',';}}
+for(const k in META){const n=+k,N=META[k],i=L.findIndex((l)=>l.startsWith('];'));if(!L[n+1]||L[n+1].startsWith('];')){if(!L[i-1].endsWith(','))L[i-1]+=',';L.splice(i,0,'  '+JSON.stringify({...N,o:[],e:N.c?[1,2,3]:[1000,2000,3000],z:[]})+',');}else{const V=JSON.parse(L[n+1].trim().replace(/,$/,''));L[n+1]='  '+JSON.stringify({...N,...(V.m&&{m:V.m}),...(V.ch&&{ch:V.ch}),...(V.tr&&{tr:V.tr}),...(V.sols&&{sols:V.sols}),o:V.o,e:V.e,z:V.z})+',';}}
 for(const k in P){const n=+k;if(seul&&!seul.includes(n))continue;C=nou();P[k]();const N=JSON.parse(L[n+1].trim().replace(/,$/,'')),[W,H]=N.L||[4.5,8.3];
  if('l' in C)N.l=C.l;const lx=N.l||0,lz=H-1.95,px=(W-1.15)*(N.p||1),pz=H-1.15,tourne=(o)=>TYPES[o[0]].tourne;
  const dep=C.o.map((q)=>[q[1],q[2]]);let reste=0;
