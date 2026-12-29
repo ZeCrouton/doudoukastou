@@ -46,8 +46,8 @@ if ($('r-tous')) $('r-tous').onclick = () => { SAVE.chapTous = true; garde(); ou
 // ---------- Fin de partie : le chapeau qu'on vient de gagner, ou ce qu'il manque pour le prochain ----------
 function finChapeau(avant) {
   const t = totalEt(), i = SAVE.chapTous ? -1 : CHAPS.findLastIndex((_, k) => PRIXCHAP[k] <= t && PRIXCHAP[k] > avant), b = $('f-chap'), suiv = SAVE.chapTous ? -1 : PRIXCHAP.findIndex((p) => p > t);
-  b.hidden = i < 0; $('l-chap').hidden = $('f-proch').hidden = i >= 0 || suiv < 0;
-  if (suiv >= 0) { const n = PRIXCHAP[suiv] - t; $('f-proch').textContent = 'encore ' + n + ' étoile' + (n > 1 ? 's' : ''); }
+  b.hidden = i < 0; $('f-proch').textContent = '';
+  if (i < 0 && suiv >= 0) { const n = PRIXCHAP[suiv] - t; $('f-proch').textContent = 'Chapeau dans ' + n + ' étoile' + (n > 1 ? 's' : ''); }
   if (i < 0) return; const [h, nom] = CHAPS[i]; b.dataset.h = h; b.disabled = false; b.querySelector('img').src = portrait(h); rangeVignettes(); b.querySelector('b').textContent = nom; b.querySelector('small').textContent = 'Nouveau chapeau : le mettre'; majRobe();
 }
 $('f-chap').onclick = () => { const b = $('f-chap'); AU.init(); metChap(b.dataset.h); SAVE.chapVu = nbChap(); garde(); majRobe(); b.disabled = true; b.querySelector('small').textContent = 'Il lui va très bien !'; };
