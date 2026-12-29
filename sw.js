@@ -1,7 +1,7 @@
 // Doudou Kastou : jeu disponible hors ligne une fois installé.
 // Réseau d'abord (toujours la dernière version), copie locale si pas de réseau ou trop lent.
 const CACHE = 'doudou-kastou';
-const FICHIERS = ['./', 'manifest.webmanifest', 'icone-192.png', 'icone-512.png', 'icone-180.png', 'icone-ronde-512.png'];
+const FICHIERS = ['./', 'manifest.webmanifest', 'icone-jaune-192.png', 'icone-jaune-512.png', 'icone-jaune-180.png', 'icone-jaune-ronde-512.png'];
 
 self.addEventListener('install', (e) => {
   self.skipWaiting();
