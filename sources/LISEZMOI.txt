@@ -18,4 +18,5 @@ Dossier "sources" : pour modifier le jeu
   Refaire le jeu :          python build.py
   Version avec les boutons d'essai :  python build.py essai   (crée essai.html)
 
+Dessiner ou modifier un niveau : outils/plans.js, puis outils/astuce.js pour vérifier que l'astuce paie.
 Ajouter des niveaux : voir le début de outils/regle.js (mesure puis réglage automatique des objectifs).
