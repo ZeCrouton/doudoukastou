@@ -122,12 +122,16 @@ P[98]=()=>{[[-4.6,1.4],[-1.6,-1.4],[1.6,-4.4],[4.4,-7.4]].forEach(([x,y],i)=>{m(
 P[99]=()=>{o('soucoupe',0,-3.8);for(const q of [0,180])an(['oxygene','cristaux','potager','cristaux','oxygene','cristaux','soucoupe'],0,-3.8,1.9,7,{d:q,f:q+235,R2:5.5,rz:1.1});pts(['rover',[-4.6,3,.5]],['ordi',[4.8,-10.2,-.5]],['antenne',[-5.4,-10.4],[5.4,3]],['drapeau',[0,2.6]],['mamie',[1.6,-1]],['seau',[-5.6,-4]]);C.chat=[];};
 P[100]=()=>{z('canon',-4.8,5,.42);z('canon',4.8,5,-.42);o('module',0,-4);an(['oxygene','cristaux'],0,-4,2.9,6,{d:30,f:330});an(['soucoupe','potager','rover','antenne'],0,-4,4.7,8,{d:-122,f:130,rz:1.15});pts(['montee',[0,2.6]],['tresor',[0,-10.9]],['trone',[-1.8,-10.9],[1.8,-10.9]],['ordi',[-5.4,-11,.5],[5.4,-11,-.5]],['cristaux',[-3,2.6],[3,2.6]],['oxygene',[-5.6,1.6],[5.6,1.6]],['mamie',[0,.1]],['drapeau',[-2.4,5],[2.4,5]]);C.chat=[];};
 
+// ---------- 21 à 26 : plans-suite.js ----------
+const META=require('./plans-suite.js')({P,o,li,an,chem,pts,m,z,chat});
+
 // ---------- Écriture ----------
 const src=['types1.js','types2.js','types3.js','types4.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 const [TYPES,HOTES]=new Function("const TAU=6.283,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};"+src+';return [TYPES,HOTES]')();
 const ronds=([t,x,z,a])=>{const T=TYPES[t];if(!T)throw Error('objet inconnu '+t);if(T.r)return [[x,z,T.r]];const L=Math.max(T.w,T.d),l=Math.min(T.w,T.d)/2,n=Math.max(1,Math.ceil((L-2*l)/(l*1.2))+1),R=[];for(let i=0;i<n;i++){const u=n>1?(i/(n-1)-.5)*(L-2*l):0,[p,q]=T.w>=T.d?[u,0]:[0,u];R.push([x+p*Math.cos(a)+q*Math.sin(a),z-p*Math.sin(a)+q*Math.cos(a),l]);}return R;};
 if(require.main===module){
 const f=process.argv[2]||'niveaux.js',seul=process.argv[3]?process.argv[3].split(',').map(Number):null,L=fs.readFileSync(f,'utf8').split('\n');
+for(const k in META){const n=+k,N=META[k],i=L.findIndex((l)=>l.startsWith('];'));if(!L[n+1]||L[n+1].startsWith('];')){if(!L[i-1].endsWith(','))L[i-1]+=',';L.splice(i,0,'  '+JSON.stringify({...N,o:[],e:N.c?[1,2,3]:[1000,2000,3000],z:[]})+',');}else{const V=JSON.parse(L[n+1].trim().replace(/,$/,''));L[n+1]='  '+JSON.stringify({...N,...(V.m&&{m:V.m}),...(V.ch&&{ch:V.ch}),o:V.o,e:V.e,z:V.z})+',';}}
 for(const k in P){const n=+k;if(seul&&!seul.includes(n))continue;C=nou();P[k]();const N=JSON.parse(L[n+1].trim().replace(/,$/,'')),[W,H]=N.L||[4.5,8.3];
  if('l' in C)N.l=C.l;const lx=N.l||0,lz=H-1.95,px=(W-1.15)*(N.p||1),pz=H-1.15,tourne=(o)=>TYPES[o[0]].tourne;
  const dep=C.o.map((q)=>[q[1],q[2]]);let reste=0;
@@ -135,7 +139,7 @@ for(const k in P){const n=+k;if(seul&&!seul.includes(n))continue;C=nou();P[k]();
   const pousse=(i,dx,dz)=>{v[i][0]+=dx;v[i][1]+=dz;reste=Math.max(reste,Math.hypot(dx,dz));};
   for(let i=0;i<C.o.length;i++){if(tourne(C.o[i]))continue;
    for(const [x,z,r] of R[i]){const e=.08;if(x<r+e-W)pousse(i,r+e-W-x,0);if(x>W-r-e)pousse(i,W-r-e-x,0);if(z<r+e-H)pousse(i,0,r+e-H-z);if(z>H-r-e)pousse(i,0,H-r-e-z);
-    for(const [cx,cz,cr] of [[lx,lz,1.5],[px,pz,1.35],...C.z.filter(p=>p[0]==='trou').map(p=>[p[1],p[2],.6]),...C.z.filter(p=>p[0]==='canon').map(p=>[p[1],p[2],1.05])]){const d=Math.hypot(x-cx,z-cz)||.01,p=cr+r-d;if(p>.005)pousse(i,(x-cx)/d*p,(z-cz)/d*p);}
+    for(const [cx,cz,cr] of [[lx,lz,1.5],[px,pz,1.35],...C.z.filter(p=>p[0]==='trou').map(p=>[p[1],p[2],.6]),...C.z.filter(p=>p[0]==='canon').map(p=>[p[1],p[2],1.05]),...C.z.filter(p=>p[0]==='laine').map(p=>[p[1],p[2],.6])]){const d=Math.hypot(x-cx,z-cz)||.01,p=cr+r-d;if(p>.005)pousse(i,(x-cx)/d*p,(z-cz)/d*p);}
     if(!TYPES[C.o[i][0]].fixe)for(const [mx,mz,w,d] of C.m){const qx=Math.max(mx-w/2,Math.min(mx+w/2,x)),qz=Math.max(mz-d/2,Math.min(mz+d/2,z));let dx=x-qx,dz=z-qz,l=Math.hypot(dx,dz);if(l<1e-6){if(w>d){dx=0;dz=z<mz?-1:1;}else{dx=x<mx?-1:1;dz=0;}l=1;pousse(i,dx*.3,dz*.3);continue;}const p=r+.06-l;if(p>.005)pousse(i,dx/l*p,dz/l*p);}}
    for(let j=0;j<i;j++){if(tourne(C.o[j]))continue;let b=0,B;for(const p of R[i])for(const q of R[j]){const d=Math.hypot(p[0]-q[0],p[1]-q[1])||.01,e=p[2]+q[2]+.04-d;if(e>b){b=e;B=[(p[0]-q[0])/d||.01,(p[1]-q[1])/d];}}if(b>.005){pousse(i,B[0]*b*.5,B[1]*b*.5);pousse(j,-B[0]*b*.5,-B[1]*b*.5);}}}
   C.o.forEach((q,i)=>{const l=Math.hypot(...v[i]),c=l>.25?.25/l:1;q[1]+=v[i][0]*c*.7;q[2]+=v[i][1]*c*.7;});if(reste<.01)break;}
@@ -145,6 +149,6 @@ for(const k in P){const n=+k;if(seul&&!seul.includes(n))continue;C=nou();P[k]();
  N.o=C.o.map(([t,x,z,a])=>{const q=[t,+x.toFixed(2),+z.toFixed(2)];if(TYPES[t].tourne||Math.abs(a)>1e-3)q.push(+a.toFixed(3));return q;});
  N.z=C.z;for(const [c,v] of [['m',C.m],['ch',C.chat]])v.length?N[c]=v:delete N[c];for(const c of ['sols','tr'])C[c]?N[c]=C[c]:delete N[c];
  if(N.c&&N.c[0]!=='*'&&!N.o.some(q=>q[0]===N.c[0]))console.log(n,'cible absente');
- if(N.o.some(q=>q[0]==='mamie')!==JSON.parse(L[n+1].trim().replace(/,$/,'')).o.some(q=>q[0]==='mamie'))console.log(n,'vase changé');
+ if(n<101&&N.o.some(q=>q[0]==='mamie')!==JSON.parse(L[n+1].trim().replace(/,$/,'')).o.some(q=>q[0]==='mamie'))console.log(n,'vase changé');
  L[n+1]='  '+JSON.stringify(N)+(L[n+1].trim().endsWith(',')?',':'');}
 fs.writeFileSync(f,L.join('\n'));}

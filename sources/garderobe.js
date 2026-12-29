@@ -14,8 +14,8 @@ const CHAPS = [
   ['trophee', 'La championne'], ['pharaon', 'La pharaonne'], ['couronne', 'La reine'],
   ['licorne', 'La licorne'], ['ovni', 'L\'ovni'], ['scaphandre', 'Le scaphandre'], ['aureole', 'L\'ange'], ['planetes', 'Les planètes'], ['astronaute', 'L\'astronaute'],
 ];
-// Étoiles demandées : tous les 3 pour les dix premiers, puis régulièrement jusqu'à la fin du jeu
-const PRIXCHAP = CHAPS.map((_, i) => i < 10 ? 3 * (i + 1) : Math.round(30 + (i - 9) * (NIVEAUX.length * 2.9 - 30) / (CHAPS.length - 10)));
+// Étoiles demandées : tous les 3 pour les dix premiers, puis régulièrement jusqu'au niveau 100 (nombre fixe : ajouter des niveaux ne doit jamais reprendre un chapeau déjà gagné)
+const PRIXCHAP = CHAPS.map((_, i) => i < 10 ? 3 * (i + 1) : Math.round(30 + (i - 9) * (100 * 2.9 - 30) / (CHAPS.length - 10)));
 const totalEt = () => NIVEAUX.reduce((t, _, i) => t + etoiles(i), 0), aChap = (i, t = totalEt()) => SAVE.chapTous || t >= PRIXCHAP[i], nbChap = () => { const t = totalEt(); return CHAPS.filter((_, i) => aChap(i, t)).length; };
 const chapeau = () => { const i = CHAPS.findIndex(([h]) => h === SAVE.chap); return i >= 0 && aChap(i) ? SAVE.chap : 'rien'; };
 

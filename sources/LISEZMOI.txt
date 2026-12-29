@@ -8,7 +8,7 @@ Dossier principal : la version à mettre en ligne
 
 Dossier "sources" : pour modifier le jeu
   sim.js        règles du jeu (tir, course de Doudou, chat, baballes)
-  niveaux.js    les 100 niveaux
+  niveaux.js    les 130 niveaux
   types*.js     les objets
   vue.js        affichage, menus, compteurs
   garderobe.js  les chapeaux à gagner avec les étoiles

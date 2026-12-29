@@ -119,7 +119,7 @@ function* compose(nom) {
 const MU = {
   on: true, airs: {}, enCours: null, joue: null, voulu: '', g: null, ouvrier: undefined,
   LIEUX: ['canape', 'casseroles', 'bulles', 'doudous', 'papillons', 'caddie', 'voisins', 'recre', 'gardien', 'marmotte', 'serveur', 'mariage', 'vagues', 'tracteur', 'chapiteau', 'flocons', 'donjon', 'escale', 'manege', 'apesanteur'],
-  pour(n) { const l = NIVEAUX[n].lieu, j = n % 5; return this.LIEUX[!(j % 2) ? l : l < 12 ? (l + 4 + j) % 12 : 12 + (l - 10 + j) % 8]; },   // jamais deux fois de suite le même air
+  pour(n) { const l = NIVEAUX[n].lieu, j = n % 5; if (l > 19) return this.LIEUX[[[8, 14, 5], [12, 16, 18], [15, 3, 11], [19, 7, 2], [16, 9, 8], [11, 0, 14]][(l - 20) % 6][j % 3]]; return this.LIEUX[!(j % 2) ? l : l < 12 ? (l + 4 + j) % 12 : 12 + (l - 10 + j) % 8]; },   // jamais deux fois de suite le même air
   prepare(nom) {
     if (this.airs[nom] || this.enCours) return; this.enCours = nom; const fini = (r) => { if (this.airs[nom]) return; this.airs[nom] = r; this.enCours = null; };
     const tranches = () => { this.ouvrier = null; const g = compose(nom), suite = () => { const t = performance.now(); let r; const presse = !this.joue; do r = g.next(); while (!r.done && performance.now() - t < (presse ? 11 : 4)); if (presse) { FL.t.length = 0; FL.saut = 10; } if (r.done) { fini(r.value); this.tic(); } else setTimeout(suite, presse ? 2 : 28); }; suite(); };
