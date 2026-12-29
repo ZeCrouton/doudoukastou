@@ -5,7 +5,7 @@ os.chdir(os.path.dirname(os.path.abspath(__file__)))
 lit = lambda n: open(n, encoding='utf-8').read()
 essai = 'essai' in sys.argv
 code = "<script>\n'use strict';\nconst $ = (id) => document.getElementById(id);\n" + '\n'.join(lit('base/' + n) for n in ['aboiements.js', 'outils.js', 'robe.js', 'chien.js'])
-code += '\n' + '\n'.join(lit(n) for n in ['types1.js', 'types2.js', 'types3.js', 'types4.js', 'sim.js', 'niveaux.js', 'vue.js', 'laine.js', 'garderobe.js', 'accueil.js', 'appli.js', 'depart.js']) + '\n</script>'
+code += '\n' + '\n'.join(lit(n) for n in ['types1.js', 'types2.js', 'types3.js', 'types4.js', 'sim.js', 'niveaux.js', 'vue.js', 'laine.js', 'vase.js', 'garderobe.js', 'accueil.js', 'appli.js', 'depart.js']) + '\n</script>'
 code = code.replace('/*HUMOUR*/', lit('humour.js') + lit('musique.js') + lit('gags.js'))
 p = lit('page.html')
 if not essai:

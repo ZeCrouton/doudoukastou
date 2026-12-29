@@ -54,7 +54,7 @@ function murs(b, r, e, cb) {
 }
 function casse(o, vx, vz, chaine) {
   if (o.etat === 2 || o.T.ressort) return;
-  if (o.T.malus) { /* le vase coûte toujours ses points, même si le score passe sous zéro */ o.etat = 2; S.score -= o.T.malus; S.tirScore = Math.max(0, S.tirScore - o.T.malus); fx('mamie', o, vx, vz); return; }
+  if (o.T.malus) { if (NIV.c && S.reste) { /* niveau à cible : il coûte une saucisse (la dernière du râtelier). S'il n'en reste plus, il coûte des points : un niveau gagné garde toujours son étoile */ o.etat = 2; confisque(); fx('mamie', o, vx, vz, true); return; } /* le vase coûte toujours ses points, même si le score passe sous zéro */ o.etat = 2; S.score -= o.T.malus; S.tirScore = Math.max(0, S.tirScore - o.T.malus); fx('mamie', o, vx, vz); return; }
   o.pv--; S.combo++;
   const pts = o.T.pts * mult(S.combo); S.score += pts; S.tirScore += pts;
   if (o.pv > 0) { o.tremble = 1; fx('abime', o, vx, vz, pts); return; }
@@ -73,6 +73,7 @@ function heurte(o, vx, vz) {               // Doudou (ou un meuble) percute un o
 }
 // Le chat change de cachette : le meuble libre le plus proche, sinon il s'en va
 function demenage(c) { const a = S.obj[c.o]; let m = 1e9, n = -1; S.obj.forEach((o, i) => { if (o.etat !== 0 || i === c.o || !HOTES.has(o.type) || S.chats.some((x) => x !== c && x.o === i)) return; const q = Math.hypot(o.x - a.x, o.z - a.z); if (q > 2 && q < m) { m = q; n = i; } }); c.o = n; }
+function confisque() { S.reste--; let i = S.lot.length - 1; while (i > 0 && (!S.lot[i] || i === S.choix && S.reste)) i--; S.lot[i] = null; if (!S.lot[S.choix]) S.choix = Math.max(0, S.lot.findIndex((x) => x)); }
 // Le seau se renverse : quatre balles partent en éventail devant Doudou
 function renverse(o, vx, vz) { const h = Math.atan2(vz, vx) || 0; S.balles = [-.75, .5, -.2, 1.05].map((e, i) => ({ x: o.x, z: o.z, vx: Math.cos(h + e) * (9 + i * 1.7), vz: Math.sin(h + e) * (9 + i * 1.7) })); S.nb = 0; S.distrait = 4.2; S.perdu = S.combo; S.combo = 0; fx('seau', o); }
 function lance(ang, force) { S.type = saucisse(); S.lot[S.choix] = null; S.choix = Math.max(0, S.lot.findIndex((x) => x));               // ang : 0 = tout droit vers le haut, positif = vers la droite

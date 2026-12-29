@@ -13,6 +13,7 @@ Dossier "sources" : pour modifier le jeu
   vue.js        affichage, menus, compteurs
   garderobe.js  les chapeaux à gagner avec les étoiles
   humour.js     Mémé, Bidouchon, taches      musique.js   les airs
+  vase.js       halo et panneau du vase de Mémé
   gags.js       petites scènes               accueil.js   accueil et fluidité
   appli.js      installation et mise à jour  page.html    textes et styles
   Refaire le jeu :          python build.py
