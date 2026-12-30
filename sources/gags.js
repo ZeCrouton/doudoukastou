@@ -82,6 +82,7 @@ function joueGag(nom) {
 }
 function animeGags(dt) {
   const f = S.phase === 'fin' && !$('fin').hidden, ph = f ? 'fin' : S.phase === 'vise' ? 'vise' + S.reste + num : ''; document.body.classList.toggle('finie', f);
+  if (SG.essai) { if (tire || ph && !ph.startsWith('vise')) SG.essai = null; else if (!SG.g && chute > 2.6 && (SG.pause += dt) > .8) { SG.pause = 0; const n = SG.essai.shift(); if (n) { SG.ph = ph; joueGag(n); } else SG.essai = null; } }
   if (ph !== SG.ph) { SG.ph = ph; SG.attente = calme || !ph ? -1 : f ? (Math.random() < .4 ? 1.2 : -1) : Math.random() < (NIV.lieu === BOULODROME ? .5 : .28) ? rnd(1, 2.6) : rnd(12, 18); if (SG.g) SG.fuite = Math.max(SG.fuite, .01); }
   dog.root.visible = !(SG.g && SG.A.d.root.visible && !SG.fuite);   // elle a quitté son panier
   if (tire && SG.g) SG.fuite = Math.max(SG.fuite, .01);   // on vise : la place est à la partie

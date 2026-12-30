@@ -301,7 +301,7 @@ function menu() { if (!$('monde').hidden) { $('monde').hidden = true; clearTimeo
   $('niveaux').hidden = false; const e = $('liste').querySelector('.ici'); if (e) e.scrollIntoView({ block: 'center' }); majRobe();
 }
 $('liste').onclick = (e) => { const b = e.target.closest('button'); if (b && !b.disabled) { AU.init(); va(+b.dataset.n); } };
-$('carte').onclick = $('f-menu').onclick = () => { AU.init(); menu(); }; if ($('voirgag')) $('voirgag').onclick = () => { $('niveaux').hidden = true; if (S.phase === 'vise' || S.phase === 'fin') joueGag(); };
+$('carte').onclick = $('f-menu').onclick = () => { AU.init(); menu(); }; if ($('voirgag')) $('voirgag').onclick = () => { mondeVu = BOULODROME; va(NIV.lieu === BOULODROME ? num : NIVEAUX.findIndex((N) => N.lieu === BOULODROME)); SG.essai = Object.keys(PEPE); SG.pause = 0; SG.ph = null; };   // essai : les scènes de Pépé, à la suite
 $('ferme').onclick = () => { $('niveaux').hidden = true; if (coupe && !chezNous()) annonce1(); };
 $('musique').onclick = () => { MU.on = !MU.on; SAVE.mus = MU.on; garde(); $('musique').textContent = MU.on ? 'Musique : oui' : 'Musique : non'; }; MU.on = SAVE.mus !== false; $('musique').textContent = MU.on ? 'Musique : oui' : 'Musique : non';
 if ($('debloque')) $('debloque').onclick = () => { SAVE.tout = true; garde(); menu(); }; $('suivant').onclick = () => { AU.init(); if (!majSuite(num + 1)) va(num + 1); };
