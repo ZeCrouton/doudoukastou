@@ -6,7 +6,7 @@ const fi=(x,y,w,d)=>C().m.push([x,y,w,d,'f']),co=(x,y,w,d,...p)=>C().m.push([x,y
 const H=(y,a,b,...T)=>{let x=a;for(const [c,l,k] of T){if(c-l/2-x>.3)m((x+c-l/2)/2,y,c-l/2-x,.35);if(k)fi(c,y,l,.35);x=c+l/2;}if(b-x>.3)m((x+b)/2,y,b-x,.35);};
 const V=(x,a,b,...T)=>{let y=a;for(const [c,l,k] of T){if(c-l/2-y>.3)m(x,(y+c-l/2)/2,.35,c-l/2-y);if(k)fi(x,c,.35,l);y=c+l/2;}if(b-y>.3)m(x,(y+b)/2,.35,b-y);};
 const lustre=(x,y,r,ax,ay)=>{z('lustre',x,y,r);o('attache',ax,ay);};
-// ---------- 33 Chantier de Pépé : le mur fissuré arrive, seul ----------
+// ---------- 33 Chantier de Papa : le mur fissuré arrive, seul ----------
 // 161 : un seul mur, une seule fissure ; de chaque côté, un vase attend les tirs approximatifs
 M[161]={lieu:32,L:[6.2,10.45],s:2,t:'nm'};
 P[161]=()=>{H(-.6,-6.2,6.2,[-2.6,2.4,'f']);pts(['poudre',[-2.5,-3.2],[-.1,-4.8]],['mamie',[-5,1.2],[.6,1],[3.8,-2.6]],['cone',[2.8,1.6],[5,.6]],['betonniere',[-4.6,-4.4],[1.8,-6]],['ciment',[-3.4,-6.2],[-1,-7.4]],['tonneau',[4.6,-4.8],[-5,-7.6]]);chem('echafaudage',[[3,-7],[-2.2,-9.2]],1.5);};

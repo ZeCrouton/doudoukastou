@@ -6,7 +6,7 @@ lit = lambda n: open(n, encoding='utf-8').read()
 essai = 'essai' in sys.argv
 code = "<script>\n'use strict';\nconst $ = (id) => document.getElementById(id);\n" + '\n'.join(lit('base/' + n) for n in ['aboiements.js', 'outils.js', 'robe.js', 'chien.js'])
 code += '\n' + '\n'.join(lit(n) for n in ['types1.js', 'types2.js', 'types3.js', 'types4.js', 'types5.js', 'sim.js', 'niveaux.js', 'vue.js', 'laine.js', 'vase.js', 'decor.js', 'garderobe.js', 'accueil.js', 'appli.js', 'depart.js']) + '\n</script>'
-code = code.replace('/*HUMOUR*/', lit('humour.js') + lit('musique.js') + lit('gags.js'))
+code = code.replace('/*HUMOUR*/', lit('humour.js') + lit('musique.js') + lit('gags.js') + lit('pepe.js'))
 p = lit('page.html')
 if not essai:
     p = re.sub(r'<!--ESSAI-->.*?<!--/ESSAI-->', '', p, flags=re.S)

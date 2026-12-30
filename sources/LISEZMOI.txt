@@ -16,6 +16,7 @@ Dossier "sources" : pour modifier le jeu
   vase.js       halo et panneau du vase de Mémé
   decor.js      images du décor qui casse ou qui bouge (mur fissuré, cloison, trampoline, lustre, boule)
   gags.js       petites scènes               accueil.js   accueil et fluidité
+  pepe.js       les scènes de Pépé, au boulodrome
   appli.js      installation et mise à jour  page.html    textes et styles
   Refaire le jeu :          python build.py
   Version avec les boutons d'essai :  python build.py essai   (crée essai.html)

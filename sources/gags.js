@@ -73,15 +73,16 @@ const GAGS = {
     d.root.position.set(x, lerp(SG.bas - 2, haut, 1 - (1 - a) ** 2) - g ** 1.7 * 5.2, 0); const s = .7 + a * 1; d.root.scale.set(s * (1 + pl * .16), s * (h > 0 ? .72 : 1), s * (1 - pl * .2)); d.root.rotation.set(Math.PI / 2, Math.PI, 0); d.head.rotation.x = -1.35; d.head.rotation.z = h > 0 ? .3 : 0; d.legs.forEach((l, i) => { l.up.rotation.z = (i % 2 ? 1 : -1) * (h > 0 ? .75 : .1); l.up.rotation.x = i < 2 ? .75 : -.75; l.lo.rotation.x = 0; }); d.tongue.visible = true;
     if (uneFois(0, .34)) { AU.bruit(.12, .3, 380, 1, 'lowpass'); trace('bave', x, haut + .6); } if (uneFois(1, 1)) AU.note(1250, 1.6, 'sine', .035, 640); if (uneFois(2, 2.1)) trace('bave', x, haut - .6); } },
 };
-function finGag() { if (!SG.g) return; SG.g = null; SG.dernier = T; for (const o of SG.G.children) o.visible = false; const { d, mm, balai, yeux, bouche, c } = SG.A; balai.visible = true; d.root.rotation.set(0, 0, 0); d.body.rotation.set(0, 0, 0); d.head.rotation.set(0, 0, 0); d.legs.forEach((l) => { l.up.rotation.z = 0; }); d.root.scale.setScalar(1); mm.rotation.set(0, 0, 0); yeux.scale.setScalar(1); bouche.scale.setScalar(1); c.corps.rotation.set(0, 0, 0); c.pg.rotation.set(0, 0, 0); SG.a = 0; }
+function finGag() { if (!SG.g) return; SG.g = null; SG.dernier = T; for (const o of SG.G.children) o.visible = false; const { d, mm, balai, yeux, bouche, c } = SG.A; balai.visible = true; d.root.rotation.set(0, 0, 0); d.body.rotation.set(0, 0, 0); d.head.rotation.set(0, 0, 0); d.legs.forEach((l) => { l.up.rotation.z = 0; }); d.root.scale.setScalar(1); mm.rotation.set(0, 0, 0); yeux.scale.setScalar(1); bouche.scale.setScalar(1); c.corps.rotation.set(0, 0, 0); c.pg.rotation.set(0, 0, 0); if (SG.A.bou) SG.A.bou[0].scale.setScalar(1); SG.a = 0; }
 function joueGag(nom) {
   if (!SG.sc) decorGags(); if (!SG.A) troupe(); finGag(); SG.A.habille();
-  if (!nom) { const ok = (n) => S.phase !== 'fin' || !GAGS[n].jeu; if (!SG.sac.some(ok)) SG.sac = Object.keys(GAGS).filter((n) => n !== SG.nom).sort(() => Math.random() - .5); nom = SG.sac.splice(SG.sac.findIndex(ok), 1)[0]; }
+  if (!nom && NIV.lieu === BOULODROME && (SG.tour = (SG.tour || 0) + 1) % 4) { if (!SG.sacP || !SG.sacP.length) SG.sacP = Object.keys(PEPE).filter((n) => n !== SG.nomP).sort(() => Math.random() - .5); nom = SG.nomP = SG.sacP.pop(); }   // au boulodrome, trois scènes sur quatre sont pour Pépé
+  if (!nom) { const ok = (n) => S.phase !== 'fin' || !GAGS[n].jeu; if (!SG.sac.some(ok)) SG.sac = Object.keys(GAGS).filter((n) => n !== SG.nom && !PEPE[n]).sort(() => Math.random() - .5); nom = SG.sac.splice(SG.sac.findIndex(ok), 1)[0]; }
   SG.nom = nom; SG.g = GAGS[nom]; SG.t = 0; SG.fuite = 0; SG.sons = 0; SG.a = 0; SG.q = Math.random() < .5 ? -1 : 1; SG.G.position.y = 0;
 }
 function animeGags(dt) {
   const f = S.phase === 'fin' && !$('fin').hidden, ph = f ? 'fin' : S.phase === 'vise' ? 'vise' + S.reste + num : ''; document.body.classList.toggle('finie', f);
-  if (ph !== SG.ph) { SG.ph = ph; SG.attente = calme || !ph ? -1 : f ? (Math.random() < .4 ? 1.2 : -1) : Math.random() < .28 ? rnd(1, 2.6) : rnd(12, 18); if (SG.g) SG.fuite = Math.max(SG.fuite, .01); }
+  if (ph !== SG.ph) { SG.ph = ph; SG.attente = calme || !ph ? -1 : f ? (Math.random() < .4 ? 1.2 : -1) : Math.random() < (NIV.lieu === BOULODROME ? .5 : .28) ? rnd(1, 2.6) : rnd(12, 18); if (SG.g) SG.fuite = Math.max(SG.fuite, .01); }
   dog.root.visible = !(SG.g && SG.A.d.root.visible && !SG.fuite);   // elle a quitté son panier
   if (tire && SG.g) SG.fuite = Math.max(SG.fuite, .01);   // on vise : la place est à la partie
   if (SG.attente > 0 && !SG.g && !tire && (f || chute > 2.6 && $('annonce').hidden && $('monde').hidden && MA.t <= 0 && aideVue && !NIV.nuit) && (SG.attente -= dt) <= 0) { SG.attente = f ? -1 : rnd(20, 32); if (T - SG.dernier > 22) joueGag(); }
