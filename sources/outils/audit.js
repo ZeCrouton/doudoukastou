@@ -8,7 +8,7 @@ const copie=(A)=>({...A,muet:true,booms:A.booms.map(x=>({...x})),balles:[],chats
 let RND;const gau=()=>(RND()+RND()+RND()+RND()-2)*1.73/1;
 function tire1(ch,a,f){S.choix=ch;lance(a,Math.max(.05,Math.min(1,f)));let i=0;while(S.phase==='tir'&&i++<2200)pas();const go=S.phase;while(encore()&&i++<2600)pas();
  glisse();S.phase='vise';Object.assign(S.d,{x:PANIER.x,z:PANIER.z,vx:0,vz:0,derape:0});}
-const val=()=>S.score-(NIV.c?restants()*1e5-S.reste*3e3:0);
+const val=()=>S.score+S.percees*(NIV.c?6e3:400)-(NIV.c?restants()*1e5-S.reste*3e3:0);
 function partie(K,ba,bf,E=1){S=neuf();S.muet=true;while(S.reste&&restants()){const A=S;let b=null;for(let k=0;k<K;k++){const L=[];A.lot.forEach((x,i)=>{if(x)L.push(i)});const ch=L[Math.floor(RND()*L.length)],V=A.obj.filter(o=>o.etat!==2&&vise1(o)),Z=NIV.z.filter(p=>p[0]==='trou'||p[0]==='canon'||p[0]==='saut'||p[0]==='boule'),o=E>1&&Z.length&&RND()<.5?Z.map(p=>({x:p[1],z:p[2]}))[Math.floor(RND()*Z.length)]:V[Math.floor(RND()*V.length)],droit=o&&RND()<.6,a=droit?Math.max(-1.3,Math.min(1.3,Math.atan2(o.x-LANCE.x,LANCE.z-o.z))):(RND()*2-1)*1.15,f=.3+.7*Math.sqrt(RND());if(K===1){b={ch,a,f};break}let v=0;for(let e=0;e<E;e++){S=copie(A);tire1(ch,a+(e?gau()*ba*1.3:0),f+(e?gau()*bf*1.3:0));v+=val()/E;}if(!b||v>b.v)b={ch,a,f,v};}
   S=copie(A);tire1(b.ch,b.a+gau()*ba,b.f+gau()*bf);}
  const tout=S.obj.filter(compte).every(o=>o.etat===2),vase=S.obj.some(o=>o.T.malus&&o.etat===2);return [S.score+S.reste*500,restants(),S.reste,tout?(vase?1:2):0,S.deloges||0];}
