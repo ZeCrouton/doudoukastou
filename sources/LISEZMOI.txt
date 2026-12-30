@@ -8,12 +8,13 @@ Dossier principal : la version à mettre en ligne
 
 Dossier "sources" : pour modifier le jeu
   sim.js        règles du jeu (tir, course de Doudou, chat, baballes)
-  niveaux.js    les 160 niveaux
+  niveaux.js    les 210 niveaux
   types*.js     les objets
   vue.js        affichage, menus, compteurs
   garderobe.js  les chapeaux à gagner avec les étoiles
   humour.js     Mémé, Bidouchon, taches      musique.js   les airs
   vase.js       halo et panneau du vase de Mémé
+  decor.js      images du décor qui casse ou qui bouge (mur fissuré, cloison, trampoline, lustre, boule)
   gags.js       petites scènes               accueil.js   accueil et fluidité
   appli.js      installation et mise à jour  page.html    textes et styles
   Refaire le jeu :          python build.py
