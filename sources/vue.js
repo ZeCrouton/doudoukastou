@@ -200,8 +200,19 @@ const fmt = (n) => (Math.round(n) < 0 ? '−' : '') + String(Math.abs(Math.round
 let secousse = 0, gel = 0, num = 0; const KEY = 'doudou_kastou_v1', REFAITS = [5, 7, 9, 10, 12, 13, 14, 17, 18, 19, 20, 22, 23, 24, 27, 28, 30];
 let SAVE = { et: [], best: [], tout: false, dernier: 0 }; try { const neuve = localStorage.getItem(KEY), v2 = neuve ? null : JSON.parse(localStorage.getItem('lance_saucisse_essai_v2')); SAVE = Object.assign(SAVE, neuve ? JSON.parse(neuve) : v2 || {}); if (v2) for (const n of REFAITS) { if (SAVE.et[n - 1]) SAVE.et[n - 1] = 1; SAVE.best[n - 1] = 0; } } catch (e) {}   // niveaux refaits : on garde le passage, pas le record
 NIVEAUX.forEach((N, i) => { const n = N.c ? 0 : N.e.filter((e) => (SAVE.best[i] || 0) >= e).length; if (n > (SAVE.et[i] || 0)) SAVE.et[i] = n; });   // seuils adoucis : les records déjà faits comptent
-const garde = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+// Le jeu peut être ouvert deux fois sur le même téléphone (onglet et appli installée) : avant d'écrire, on reprend ce que l'autre fenêtre a gagné. Une étoile ou un record ne se perd jamais
+let enregistre = { ...SAVE };
+function fusionne() {
+  try {
+    const a = JSON.parse(localStorage.getItem(KEY)); if (!a) return;
+    for (const k of ['et', 'best']) (a[k] || []).forEach((v, i) => { if (v > (SAVE[k][i] || 0)) SAVE[k][i] = v; });
+    for (const k of ['tout', 'chapTous', 'chap', 'muet', 'mus']) if (k in a && SAVE[k] === enregistre[k]) SAVE[k] = a[k];   // réglage pas touché ici : on garde celui de l'autre fenêtre
+    if (a.chapVu > (SAVE.chapVu || 0)) SAVE.chapVu = a.chapVu;
+  } catch (e) {}
+}
+const garde = () => { fusionne(); enregistre = { ...SAVE }; try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 const etoiles = (n) => SAVE.et[n] || 0, ouvert = (n) => n === 0 || SAVE.tout || etoiles(n - 1) > 0;
+const aFaire = () => NIVEAUX.findLastIndex((_, i) => etoiles(i) > 0) + 1;   // le niveau où en est le joueur, même s'il vient d'en rejouer un ancien (NIVEAUX.length : tout est gagné)
 const ETO = (n, c = '') => `<span class="et ${c}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map((i) => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>`).join('')}</span>`;
 function bulle(txt, x, y, z, cl = '') { const b = document.createElement('b'), [px, py] = ecran(x, y, z); b.className = 'pt ' + cl; b.textContent = txt; b.style.left = clamp(px, 44, W - 44) + 'px'; b.style.top = Math.max($('hud').offsetHeight + 18, py) + 'px'; $('pts').appendChild(b); b.addEventListener('animationend', () => b.remove()); while ($('pts').childElementCount > 11) $('pts').firstChild.remove(); return b; }
 function eclate(o, vx, vz, n) { const T = o.T, w = T.r || T.w / 2, d = T.r || T.d / 2;
@@ -293,7 +304,7 @@ function fin() {
 function confettis(n) { if (calme) return; for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = 'conf'; e.style.cssText = `left:${rnd(0, 100)}%;background:${pick(CUBES)};--x:${rnd(-90, 90)}px;--r:${rnd(300, 1300)}deg;animation-duration:${rnd(1.5, 3)}s;animation-delay:${rnd(0, .5)}s`; $('fin').appendChild(e); e.addEventListener('animationend', () => e.remove()); } }
 // Le fond et le bandeau prennent la couleur du monde, assombrie pour que tout reste lisible
 function teinte(c) { const t = (k) => col('#241a4d').clone().lerp(col(c), k), clair = (h) => [.2126, .7152, .0722].reduce((s, q, i) => s + q * (parseInt(h.slice(i * 2, i * 2 + 2), 16) / 255) ** 2.2, 0); let k = .3; while (clair(t(k).getHexString()) > .055 && k > 0) k -= .02; const h = '#' + t(k).getHexString(); scene.background = t(.46); document.documentElement.style.setProperty('--bandeau', h + 'f7');   /* jamais tout à fait opaque : sinon Chrome peut rogner le bas de la scène */ document.querySelector('meta[name=theme-color]').content = h; }
-function va(n) { num = n; NIV = NIVEAUX[n]; teinte(LIEUX[NIV.lieu].c); taille(NIV); SAVE.dernier = n; garde(); $('niveaux').hidden = true; batir(NIV.lieu); meuble(); recommence(); cadre(); }
+function va(n) { num = n; NIV = NIVEAUX[n]; $('niv').textContent = 'Niveau ' + (n + 1); teinte(LIEUX[NIV.lieu].c); taille(NIV); SAVE.dernier = n; garde(); $('niveaux').hidden = true; batir(NIV.lieu); meuble(); recommence(); cadre(); }
 function menu() { if (!$('monde').hidden) { $('monde').hidden = true; clearTimeout(minut); coupe = true; }
   const total = NIVEAUX.reduce((t, _, i) => t + etoiles(i), 0); $('n-total').textContent = total + ' étoiles sur ' + NIVEAUX.length * 3; if ($('debloque')) $('debloque').hidden = SAVE.tout; tire = null;
   const loin = SAVE.tout ? 99 : Math.floor(NIVEAUX.findLastIndex((_, i) => ouvert(i)) / 5) + 1;   // au-delà du prochain monde, on garde la surprise

@@ -13,7 +13,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #hud{position:fixed;inset:0 0 auto;padding:max(10px,env(safe-area-inset-top)) max(12px,calc(50% - 298px)) 8px;background:var(--bandeau,#2a1d52f7);pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
 .ono b{text-align:center}.ono small{display:block;font-size:24px;color:#fff;-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;margin-top:1px}
 #score,#mult,.pt,h2,#rejouer,#f-score{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
-#score{font-size:42px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#niv{font-size:15px;line-height:1;color:#fff;white-space:nowrap}#score{font-size:36px;line-height:32px;color:#fff;font-variant-numeric:tabular-nums}
 .bt{display:flex;gap:8px;pointer-events:auto}.bt button{width:46px;height:46px;border:0;border-radius:15px;background:#17103a8c;color:#fff;display:grid;place-items:center;cursor:pointer}.bt button:active{transform:scale(.93)}
 .bt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#son .x{display:none}#son[aria-pressed=true] .x{display:inline}#son[aria-pressed=true] .o{display:none}
 button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -77,7 +77,7 @@ body.chez #hud,body.chez #mult{visibility:hidden}
 #liste .loin{background:#3f2e7a;display:flex;justify-content:space-between;align-items:center;padding:9px 16px}#liste .loin h3{margin:0;color:#cfc3f2;-webkit-text-stroke:0}#liste .loin b{font:400 22px/1.1 "Lilita One",sans-serif;color:#cfc3f2}
 </style></head><body>
 <div id="scene" aria-label="Pièce vue de dessus, avec le lance-saucisse en bas"></div>
-<div id="nuit" hidden></div><div id="hud"><div id="score">0</div>
+<div id="nuit" hidden></div><div id="hud"><div id="points"><div id="niv"></div><div id="score">0</div></div>
 <div class="bt"><button id="carte" aria-label="Choisir un niveau"><svg viewBox="0 0 24 24" ><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor" stroke-width="1"/></svg></button><button id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="o" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="refaire" aria-label="Recommencer la partie"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M17.500 2.500v4.300h-4.300"/></svg></button></div>
 <div id="ligne"><div id="reste" role="img"></div><div id="jauge"><i></i><u></u><u></u><u></u></div><div id="objectif">Objectif <b id="but"></b></div></div></div>
 <div id="mult" hidden></div><div id="mamie" role="status" hidden></div><div id="foyer"></div><div id="pense" hidden><i></i></div><div id="pts" aria-hidden="true"></div><div id="scenes" aria-hidden="true"></div><div id="force" hidden><span>Puissance</span><div><i></i></div><b></b></div>

@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;backgrou
 #hud{position:fixed;inset:0 0 auto;padding:max(10px,env(safe-area-inset-top)) max(12px,calc(50% - 298px)) 8px;background:var(--bandeau,#2a1d52f7);pointer-events:none;display:grid;grid-template-columns:1fr auto;gap:6px 10px;align-items:center}
 .ono b{text-align:center}.ono small{display:block;font-size:24px;color:#fff;-webkit-text-stroke:4px var(--encre);paint-order:stroke fill;margin-top:1px}
 #score,#mult,.pt,h2,#rejouer,#f-score{font-family:"Lilita One",Nunito,sans-serif;font-weight:400}
-#score{font-size:42px;line-height:1;color:#fff;font-variant-numeric:tabular-nums}
+#niv{font-size:15px;line-height:1;color:#fff;white-space:nowrap}#score{font-size:36px;line-height:32px;color:#fff;font-variant-numeric:tabular-nums}
 .bt{display:flex;gap:8px;pointer-events:auto}.bt button{width:46px;height:46px;border:0;border-radius:15px;background:#17103a8c;color:#fff;display:grid;place-items:center;cursor:pointer}.bt button:active{transform:scale(.93)}
 .bt svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}#son .x{display:none}#son[aria-pressed=true] .x{display:inline}#son[aria-pressed=true] .o{display:none}
 button:focus-visible{outline:3px solid var(--or);outline-offset:2px}
@@ -78,7 +78,7 @@ body.chez #hud,body.chez #mult{visibility:hidden}
 #liste .loin{background:#3f2e7a;display:flex;justify-content:space-between;align-items:center;padding:9px 16px}#liste .loin h3{margin:0;color:#cfc3f2;-webkit-text-stroke:0}#liste .loin b{font:400 22px/1.1 "Lilita One",sans-serif;color:#cfc3f2}
 </style></head><body>
 <div id="scene" aria-label="Pièce vue de dessus, avec le lance-saucisse en bas"></div>
-<div id="nuit" hidden></div><div id="hud"><div id="score">0</div>
+<div id="nuit" hidden></div><div id="hud"><div id="points"><div id="niv"></div><div id="score">0</div></div>
 <div class="bt"><button id="carte" aria-label="Choisir un niveau"><svg viewBox="0 0 24 24" ><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z" fill="currentColor" stroke-width="1"/></svg></button><button id="son" aria-label="Couper le son" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z" fill="currentColor"/><path class="o" d="M15.500 9a4.200 4.200 0 0 1 0 6M18.300 6.500a8 8 0 0 1 0 11"/><path class="x" d="M16 9.500l5 5M21 9.500l-5 5"/></svg></button><button id="refaire" aria-label="Recommencer la partie"><svg viewBox="0 0 24 24"><path d="M19.500 12a7.500 7.500 0 1 1-2.400-5.500M17.500 2.500v4.300h-4.300"/></svg></button></div>
 <div id="ligne"><div id="reste" role="img"></div><div id="jauge"><i></i><u></u><u></u><u></u></div><div id="objectif">Objectif <b id="but"></b></div></div></div>
 <div id="mult" hidden></div><div id="mamie" role="status" hidden></div><div id="foyer"></div><div id="pense" hidden><i></i></div><div id="pts" aria-hidden="true"></div><div id="scenes" aria-hidden="true"></div><div id="force" hidden><span>Puissance</span><div><i></i></div><b></b></div>
@@ -5724,8 +5724,19 @@ const fmt = (n) => (Math.round(n) < 0 ? '−' : '') + String(Math.abs(Math.round
 let secousse = 0, gel = 0, num = 0; const KEY = 'doudou_kastou_v1', REFAITS = [5, 7, 9, 10, 12, 13, 14, 17, 18, 19, 20, 22, 23, 24, 27, 28, 30];
 let SAVE = { et: [], best: [], tout: false, dernier: 0 }; try { const neuve = localStorage.getItem(KEY), v2 = neuve ? null : JSON.parse(localStorage.getItem('lance_saucisse_essai_v2')); SAVE = Object.assign(SAVE, neuve ? JSON.parse(neuve) : v2 || {}); if (v2) for (const n of REFAITS) { if (SAVE.et[n - 1]) SAVE.et[n - 1] = 1; SAVE.best[n - 1] = 0; } } catch (e) {}   // niveaux refaits : on garde le passage, pas le record
 NIVEAUX.forEach((N, i) => { const n = N.c ? 0 : N.e.filter((e) => (SAVE.best[i] || 0) >= e).length; if (n > (SAVE.et[i] || 0)) SAVE.et[i] = n; });   // seuils adoucis : les records déjà faits comptent
-const garde = () => { try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
+// Le jeu peut être ouvert deux fois sur le même téléphone (onglet et appli installée) : avant d'écrire, on reprend ce que l'autre fenêtre a gagné. Une étoile ou un record ne se perd jamais
+let enregistre = { ...SAVE };
+function fusionne() {
+  try {
+    const a = JSON.parse(localStorage.getItem(KEY)); if (!a) return;
+    for (const k of ['et', 'best']) (a[k] || []).forEach((v, i) => { if (v > (SAVE[k][i] || 0)) SAVE[k][i] = v; });
+    for (const k of ['tout', 'chapTous', 'chap', 'muet', 'mus']) if (k in a && SAVE[k] === enregistre[k]) SAVE[k] = a[k];   // réglage pas touché ici : on garde celui de l'autre fenêtre
+    if (a.chapVu > (SAVE.chapVu || 0)) SAVE.chapVu = a.chapVu;
+  } catch (e) {}
+}
+const garde = () => { fusionne(); enregistre = { ...SAVE }; try { localStorage.setItem(KEY, JSON.stringify(SAVE)); } catch (e) {} };
 const etoiles = (n) => SAVE.et[n] || 0, ouvert = (n) => n === 0 || SAVE.tout || etoiles(n - 1) > 0;
+const aFaire = () => NIVEAUX.findLastIndex((_, i) => etoiles(i) > 0) + 1;   // le niveau où en est le joueur, même s'il vient d'en rejouer un ancien (NIVEAUX.length : tout est gagné)
 const ETO = (n, c = '') => `<span class="et ${c}" aria-label="${n} étoile${n > 1 ? 's' : ''} sur 3">${[1, 2, 3].map((i) => `<svg viewBox="0 0 24 24" class="${i <= n ? 'on' : ''}"><path d="M12 2.500l2.900 6 6.600.900-4.800 4.600 1.200 6.500L12 17.300l-5.900 3.200 1.200-6.500L2.500 9.400l6.600-.900z"/></svg>`).join('')}</span>`;
 function bulle(txt, x, y, z, cl = '') { const b = document.createElement('b'), [px, py] = ecran(x, y, z); b.className = 'pt ' + cl; b.textContent = txt; b.style.left = clamp(px, 44, W - 44) + 'px'; b.style.top = Math.max($('hud').offsetHeight + 18, py) + 'px'; $('pts').appendChild(b); b.addEventListener('animationend', () => b.remove()); while ($('pts').childElementCount > 11) $('pts').firstChild.remove(); return b; }
 function eclate(o, vx, vz, n) { const T = o.T, w = T.r || T.w / 2, d = T.r || T.d / 2;
@@ -5817,7 +5828,7 @@ function fin() {
 function confettis(n) { if (calme) return; for (let i = 0; i < n; i++) { const e = document.createElement('i'); e.className = 'conf'; e.style.cssText = `left:${rnd(0, 100)}%;background:${pick(CUBES)};--x:${rnd(-90, 90)}px;--r:${rnd(300, 1300)}deg;animation-duration:${rnd(1.5, 3)}s;animation-delay:${rnd(0, .5)}s`; $('fin').appendChild(e); e.addEventListener('animationend', () => e.remove()); } }
 // Le fond et le bandeau prennent la couleur du monde, assombrie pour que tout reste lisible
 function teinte(c) { const t = (k) => col('#241a4d').clone().lerp(col(c), k), clair = (h) => [.2126, .7152, .0722].reduce((s, q, i) => s + q * (parseInt(h.slice(i * 2, i * 2 + 2), 16) / 255) ** 2.2, 0); let k = .3; while (clair(t(k).getHexString()) > .055 && k > 0) k -= .02; const h = '#' + t(k).getHexString(); scene.background = t(.46); document.documentElement.style.setProperty('--bandeau', h + 'f7');   /* jamais tout à fait opaque : sinon Chrome peut rogner le bas de la scène */ document.querySelector('meta[name=theme-color]').content = h; }
-function va(n) { num = n; NIV = NIVEAUX[n]; teinte(LIEUX[NIV.lieu].c); taille(NIV); SAVE.dernier = n; garde(); $('niveaux').hidden = true; batir(NIV.lieu); meuble(); recommence(); cadre(); }
+function va(n) { num = n; NIV = NIVEAUX[n]; $('niv').textContent = 'Niveau ' + (n + 1); teinte(LIEUX[NIV.lieu].c); taille(NIV); SAVE.dernier = n; garde(); $('niveaux').hidden = true; batir(NIV.lieu); meuble(); recommence(); cadre(); }
 function menu() { if (!$('monde').hidden) { $('monde').hidden = true; clearTimeout(minut); coupe = true; }
   const total = NIVEAUX.reduce((t, _, i) => t + etoiles(i), 0); $('n-total').textContent = total + ' étoiles sur ' + NIVEAUX.length * 3; if ($('debloque')) $('debloque').hidden = SAVE.tout; tire = null;
   const loin = SAVE.tout ? 99 : Math.floor(NIVEAUX.findLastIndex((_, i) => ouvert(i)) / 5) + 1;   // au-delà du prochain monde, on garde la surprise
@@ -6214,8 +6225,16 @@ addEventListener('popstate', () => {
 let avant = 0, arret = false;
 function boucle(t) { if (arret) return; requestAnimationFrame(boucle); const dt = (t - avant) / 1000; if (dt <= 0) return; if (dt > .5) { avant = t; FL.saut = 25; return; } if (saute(dt)) { FL.t.length = 0; return; } avant = t; image(Math.min(dt, .05)); if ($('niveaux').hidden && !(palier <= 3 && T - FL.doigt > 4.9 && !chezNous())) mesure(dt); }
 addEventListener('resize', cadre); document.addEventListener('visibilitychange', () => { FL.saut = 40; FL.t.length = 0; });
-let depart = clamp(SAVE.dernier | 0, 0, NIVEAUX.length - 1); if (!ouvert(depart)) depart = 0; NIV = NIVEAUX[depart]; taille(NIV); S = neuf(); majHud(); cadre(); va(depart); if (SAVE.muet) { AU.coupe = true; $('son').setAttribute('aria-pressed', true); $('son').setAttribute('aria-label', 'Remettre le son'); } accueil(); try { if (sessionStorage.getItem('kastou_suite')) { sessionStorage.removeItem('kastou_suite'); finAccueil(); } } catch (e) {} AU.init(); MU.tic(); if (document.fonts) document.fonts.ready.then(cadre);
+// On reprend là où le joueur en est, pas au dernier niveau rejoué ; sauf si le jeu vient de se recharger entre deux niveaux
+let enSuite = false; try { enSuite = !!sessionStorage.getItem('kastou_suite'); } catch (e) {}
+let depart = enSuite || SAVE.tout || aFaire() >= NIVEAUX.length ? clamp(SAVE.dernier | 0, 0, NIVEAUX.length - 1) : aFaire(); if (!ouvert(depart)) depart = 0; NIV = NIVEAUX[depart]; taille(NIV); S = neuf(); majHud(); cadre(); va(depart); if (SAVE.muet) { AU.coupe = true; $('son').setAttribute('aria-pressed', true); $('son').setAttribute('aria-label', 'Remettre le son'); } accueil(); try { if (sessionStorage.getItem('kastou_suite')) { sessionStorage.removeItem('kastou_suite'); finAccueil(); } } catch (e) {} AU.init(); MU.tic(); if (document.fonts) document.fonts.ready.then(cadre);
 requestAnimationFrame((t) => { avant = t; boucle(t); });
+// Retour sur une fenêtre restée ouverte pendant qu'on avançait dans une autre : elle se remet au bon niveau, sauf si une partie est en cours
+function rattrape() {
+  if (document.hidden) return; const n = aFaire(); fusionne(); const m = aFaire(); if (m <= n || m >= NIVEAUX.length) return;
+  if (chezNous()) { if (!AC.part) { va(m); accueil(); } } else if ($('niveaux').hidden && $('garderobe').hidden && S.phase === 'vise' && S.reste === NIV.s && !tire) va(m);
+}
+document.addEventListener('visibilitychange', rattrape); addEventListener('pageshow', rattrape);
 
 </script>
 </body></html>
