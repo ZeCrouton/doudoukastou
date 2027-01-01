@@ -128,7 +128,7 @@ P[100]=()=>{z('canon',-4.8,5,.42);z('canon',4.8,5,-.42);o('module',0,-4);an(['ox
 const META=require('./plans-suite.js')({P,o,li,an,chem,pts,m,z,chat,C:()=>C}); // 131 à 160 : plans-suite2.js
 
 // ---------- Écriture ----------
-const src=['types1.js','types2.js','types3.js','types4.js','types5.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
+const src=['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');
 const [TYPES,HOTES]=new Function("const TAU=6.283,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};"+src+';return [TYPES,HOTES]')();
 const ronds=([t,x,z,a])=>{const T=TYPES[t];if(!T)throw Error('objet inconnu '+t);if(T.r)return [[x,z,T.r]];const L=Math.max(T.w,T.d),l=Math.min(T.w,T.d)/2,n=Math.max(1,Math.ceil((L-2*l)/(l*1.2))+1),R=[];for(let i=0;i<n;i++){const u=n>1?(i/(n-1)-.5)*(L-2*l):0,[p,q]=T.w>=T.d?[u,0]:[0,u];R.push([x+p*Math.cos(a)+q*Math.sin(a),z-p*Math.sin(a)+q*Math.cos(a),l]);}return R;};
 if(require.main===module){

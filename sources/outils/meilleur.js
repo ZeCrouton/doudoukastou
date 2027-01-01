@@ -3,7 +3,7 @@
 // node outils/meilleur.js niveaux.js 161,162 [sortie.json]    max : meilleure partie trouvée | plan : ce que donne ce plan rejoué
 const fs=require('fs');const [,,f,liste,sortie]=process.argv;
 const base="'use strict';const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};"+/function seeded[\s\S]*?\n}/.exec(fs.readFileSync('base/outils.js','utf8'))[0];
-const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
+const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
 const copie=(A)=>({...double(A),boules:A.boules.map(b=>({...b}))}),out={};
 const tir=(A,ty,an,fo)=>{S=copie(A);let c=S.lot.indexOf(ty);if(c<0)c=S.lot.findIndex(x=>x);if(!S.reste||c<0)return S;S.choix=c;lance(an,Math.min(1,Math.max(.05,fo)));let i=0;while(S.phase==='tir'&&i++<2200)pas();while(encore()&&i++<2600)pas();glisse();S.phase='vise';Object.assign(S.d,{x:PANIER.x,z:PANIER.z,vx:0,vz:0,derape:0});return S;};
 for(const n of LISTE){NIV=NIVEAUX[n-1];taille(NIV);S=neuf();S.muet=true;const Z0=S,R=seeded(n),g=()=>(R()+R()+R()+R()-2)*1.73;let F=[{S,h:[]}],gagne=0,max=-1e9;const val=(S)=>(NIV.c?-restants()*3000+S.reste*500:0)+S.score+S.percees*400;

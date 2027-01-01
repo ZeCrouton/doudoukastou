@@ -3,7 +3,7 @@
 // node audit.js debut pas sortie [niveaux.js] : joue chaque niveau avec 3 types de joueurs et garde toutes les notes
 const fs=require('fs');const [,,deb,inc,sortie,fich='niveaux.js',liste='']=process.argv;
 const base = "'use strict';const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t,smooth=t=>t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};" + /function seeded[\s\S]*?\n}/.exec(fs.readFileSync('base/outils.js', 'utf8'))[0];
-const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','sim.js',fich].map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
+const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js','sim.js',fich].map(f=>fs.readFileSync(f,'utf8')).join('\n')+`
 const copie=(A)=>({...A,muet:true,booms:A.booms.map(x=>({...x})),balles:[],chats:A.chats.map(c=>({...c})),sauts:[],lot:[...A.lot],obj:A.obj.map(o=>({...o})),s:{...A.s},d:{...A.d},piste:[]});
 let RND;const gau=()=>(RND()+RND()+RND()+RND()-2)*1.73/1;
 function tire1(ch,a,f){S.choix=ch;lance(a,Math.max(.05,Math.min(1,f)));let i=0;while(S.phase==='tir'&&i++<2200)pas();const go=S.phase;while(encore()&&i++<2600)pas();

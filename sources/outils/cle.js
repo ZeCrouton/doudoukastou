@@ -4,7 +4,7 @@
 // clé : points moyens du tir malin visé un peu à côté | hasard : moyenne et 9e dixième de tirs au hasard | rare : part des directions qui valent au moins 60 % de la clé
 const fs=require('fs');const [,,f,liste,mode,duree='60']=process.argv;
 const base="'use strict';const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};"+/function seeded[\s\S]*?\n}/.exec(fs.readFileSync('base/outils.js','utf8'))[0];
-const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
+const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
 const balaie=(L)=>L.map((q)=>{if(q[4]!=='c')return q;const A=[[q[0],q[1]],...q.slice(5)],X=A.map(p=>p[0]),Z=A.map(p=>p[1]),x0=Math.min(...X),x1=Math.max(...X),z0=Math.min(...Z),z1=Math.max(...Z);return [(x0+x1)/2,(z0+z1)/2,x1-x0+q[2],z1-z0+q[3]];});
 const J=[[0,0],[.013,.02],[-.013,-.02],[.02,-.015],[-.02,.015]];
 const tir=(ch,a,fo)=>{S=neuf();S.muet=true;S.choix=ch;lance(a,Math.min(1,fo));let k=0;while(S.phase==='tir'&&k++<2200)pas();while(encore()&&k++<2600)pas();return NIV.c?1000*S.obj.filter(o=>vise1(o)&&o.etat===2).length+S.score/50:S.score;};

@@ -2,7 +2,7 @@
 // Pour chaque mécanique : part des tirs, points moyens et meilleurs, puis combien de fois chaque objet y passe (en %). « sans » : meilleur tir qui ne s'en sert pas
 const fs=require('fs');const [,,f,liste]=process.argv;
 const base="'use strict';const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};";
-const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
+const src=base+['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
 for(const n of LISTE){const N=NIVEAUX[n-1];NIV=N;taille(N);const R=[];
  const T=[...new Set((N.t||'n').split(''))];
  for(const ty of T)for(let a=-26;a<=26;a++)for(const fo of T.length>1?[.5,.8,1]:[.4,.6,.8,1]){S=neuf();S.muet=true;S.choix=N.t.indexOf(ty);lance(a*.045,fo);let k=0;while(S.phase==='tir'&&k++<2200)pas();const lent=k>1500;while(encore()&&k++<2600)pas();

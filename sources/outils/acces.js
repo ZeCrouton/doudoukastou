@@ -2,7 +2,7 @@
 // Une pièce fermée sans porte ni terrier rend un objet impossible à casser. N'affiche que les problèmes.
 const fs=require('fs');const f=process.argv[2]||'niveaux.js';
 const base="'use strict';const TAU=Math.PI*2,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lerp=(a,b,t)=>a+(b-a)*t;const U={uBend:{value:{set(){}}},uGlow:{},uRim:{value:{set(){}}}};";
-new Function('process','console',base+['types1.js','types2.js','types3.js','types4.js','types5.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
+new Function('process','console',base+['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js','sim.js',f].map(x=>fs.readFileSync(x,'utf8')).join('\n')+`
 let mal=0;NIVEAUX.forEach((N,i)=>{NIV=N;taille(N);S=neuf();S.murs=S.murs.filter(m=>!m.f&&!m.c);const P=.1,R=+(process.env.R||.65),nx=Math.floor(2*(LX-R)/P)+1,nz=Math.floor(2*(LZ-R)/P)+1,X=k=>R-LX+k*P,Z=k=>R-LZ+k*P,vu=new Uint8Array(nx*nz),F=[];
  const va=(x,z)=>{const a=clamp(Math.round((x-X(0))/P),0,nx-1),b=clamp(Math.round((z-Z(0))/P),0,nz-1),k=b*nx+a;if(!vu[k]&&passe(X(a),Z(b),R)){vu[k]=1;F.push(k);}};
  va(PANIER.x,PANIER.z);const J=N.z.filter(p=>p[0]==='saut');const T=N.z.filter(p=>p[0]==='trou');
