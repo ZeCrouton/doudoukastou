@@ -125,7 +125,7 @@ P[99]=()=>{o('soucoupe',0,-3.8);for(const q of [0,180])an(['oxygene','cristaux',
 P[100]=()=>{z('canon',-4.8,5,.42);z('canon',4.8,5,-.42);o('module',0,-4);an(['oxygene','cristaux'],0,-4,2.9,6,{d:30,f:330});an(['soucoupe','potager','rover','antenne'],0,-4,4.7,8,{d:-122,f:130,rz:1.15});pts(['montee',[0,2.6]],['tresor',[0,-10.9]],['trone',[-1.8,-10.9],[1.8,-10.9]],['ordi',[-5.4,-11,.5],[5.4,-11,-.5]],['cristaux',[-3,2.6],[3,2.6]],['oxygene',[-5.6,1.6],[5.6,1.6]],['mamie',[0,.1]],['drapeau',[-2.4,5],[2.4,5]]);C.chat=[];};
 
 // ---------- 21 à 26 : plans-suite.js, 27 à 32 : plans-suite2.js ----------
-const META=require('./plans-suite.js')({P,o,li,an,chem,pts,m,z,chat,C:()=>C}); // 131 à 160 : plans-suite2.js
+const META=require('./plans-suite.js')({P,o,li,an,chem,pts,m,z,chat,G,C:()=>C}); // 131 à 160 : plans-suite2.js
 
 // ---------- Écriture ----------
 const src=['types1.js','types2.js','types3.js','types4.js','types5.js','types6.js'].map(f=>fs.readFileSync(f,'utf8')).join('\n');

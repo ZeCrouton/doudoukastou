@@ -1,7 +1,7 @@
 // NIVEAUX 101 À 130 : six mondes plus exigeants. Même principe que plans.js (une fonction par niveau), qui charge ce fichier.
 // Ici chaque niveau a un « verrou » : un détail à comprendre avant de tirer. Un tir au hasard ne doit pas suffire (voir outils/hasard.js).
 // META : lieu, L = demi-tailles, s = saucisses, t = lesquelles, c = cible, l = place du tir, p = côté du panier, nuit
-module.exports=({P,o,li,an,chem,pts,m,z,chat,C})=>{
+module.exports=({P,o,li,an,chem,pts,m,z,chat,G,C})=>{
 // boîte aux murs épais : o = ouvertures, ex. {s:[dx,largeur]} pour une porte côté joueur
 const boite=(x,y,w,d,ouv={})=>{const e=.35;for(const [c,h] of [['n',1],['s',1],['o',0],['e',0]]){const L=h?w+e:d+e,cx=x+(c==='e'?w/2:c==='o'?-w/2:0),cy=y+(c==='s'?d/2:c==='n'?-d/2:0),q=ouv[c];
   const pan=(a,b)=>{if(b-a>.3)h?m(cx+(a+b)/2,cy,b-a,e):m(cx,cy+(a+b)/2,e,b-a);};if(!q)pan(-L/2,L/2);else{pan(-L/2,q[0]-q[1]/2);pan(q[0]+q[1]/2,L/2);}}};
@@ -74,5 +74,5 @@ M[130]={lieu:25,L:[6.8,11.85],s:5,t:'nmbnm'};
 P[130]=()=>{o('montee',0,-4.2);boite(-4.6,-8.4,3.8,4,{e:[-.8,1.9]});boite(4.6,-8.4,3.8,4,{o:[.8,1.9]});z('canon',-5.6,4,.75);z('trou',5.6,2.6,1);z('trou',4.8,-9.2,1);an('mamie',0,-4.2,3,5,{d:-120,f:120});pts(['trone',[-5.4,-7.4],[-5.4,-9.4]],['tresor',[-3.9,-9.6],[5.4,-7.4],[3.8,-7.2]],['vitrine',[-4,-7.2],[5.8,-8.6]],['verres',[3.4,-8.4]],['piano',[0,-9.4]],['vins',[-1.8,-11.3],[1.8,-11.3]],['cocotte',[-4.2,-8.4]],['bar',[-4.8,-1.4,1.57]],['chandelier',[0,3],[5.4,-1.6]]);};
 require('./plans-suite2.js')({P,M,boite,o,li,an,chem,pts,m,z,chat,C});
 require('./plans-suite3.js')({P,M,boite,o,li,an,chem,pts,m,z,chat,C});
-require('./plans-suite4.js')({P,M,boite,o,li,an,chem,pts,m,z,chat,C});
+require('./plans-suite4.js')({P,M,boite,o,li,an,chem,pts,m,z,chat,C,G});
 return M;};
