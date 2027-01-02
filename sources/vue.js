@@ -161,8 +161,10 @@ const poussiere = (x, z, n, r = .16, c = '#f4e2c8') => { for (let i = 0; i < n; 
 
 // ---------- Caméra : toute la pièce tient à l'écran ----------
 let CAM = new V3(), W = 1, H = 1; const INCL = 1.0, VISEE = new V3(0, 0, .1); let PX = 40;
+// Compteur trop large pour l'écran (« Thermomètres 0/4 » à côté de 6 saucisses) : le nombre passe sous le nom, puis tout se resserre. Marge de 10 px : le nombre peut gagner un chiffre en cours de partie.
+function tasse() { const l = $('ligne'), o = $('objectif'), r = $('reste'); l.classList.remove('etage', 'etroit'); for (const c of ['etage', 'etroit']) if (NIV.c && r.offsetWidth + o.offsetWidth + 22 > l.clientWidth) l.classList.add(c); }
 function cadre() {
-  W = innerWidth; H = innerHeight; document.documentElement.style.setProperty('--h', $('hud').offsetHeight + 'px'); ratio = Math.min(devicePixelRatio || 1, QA.px, Math.sqrt(QA.mpx * 1e6 / (W * H))); renderer.setPixelRatio(ratio); renderer.setSize(W, H); camera.aspect = W / H; camera.clearViewOffset(); camera.updateProjectionMatrix();
+  W = innerWidth; H = innerHeight; tasse(); document.documentElement.style.setProperty('--h', $('hud').offsetHeight + 'px'); ratio = Math.min(devicePixelRatio || 1, QA.px, Math.sqrt(QA.mpx * 1e6 / (W * H))); renderer.setPixelRatio(ratio); renderer.setSize(W, H); camera.aspect = W / H; camera.clearViewOffset(); camera.updateProjectionMatrix();
   PX = Math.min(W / 9.8, H / 19); const coins = []; for (const x of [-LX - .35, LX + .35]) coins.push(new V3(x, 0, LZ + .4), new V3(x, 1.2, LZ + .4), new V3(x, 2.9, -LZ), new V3(x, 0, -LZ));
   { const c = sun.shadow.camera, e = 11 * ECH + 1; sun.position.set(-9 * ECH, 14 * ECH, 5 * ECH); c.left = c.bottom = -e; c.right = c.top = e; c.far = 40 * ECH; c.updateProjectionMatrix(); }
   const haut = $('hud').offsetHeight + 34, dispo = (H - haut - 10) / H * 2; let y0, y1;
